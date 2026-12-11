@@ -1,0 +1,120 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>صندوق الاستراحة</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{--b:#1d6b57;--bg:#f5f6f5;--c:#fff;--t:#1b1f1d;--l:#d8dcd9}
+@media(prefers-color-scheme:dark){:root{--bg:#161a18;--c:#212725;--t:#e8ece9;--l:#39413e}}
+body{font:15px system-ui,sans-serif;margin:0;background:var(--bg);color:var(--t)}
+main{max-width:900px;margin:auto;padding:12px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+button,input,select{font:inherit;padding:8px;border:1px solid var(--l);border-radius:8px;background:var(--c);color:var(--t)}
+button{cursor:pointer}button.p{background:var(--b);color:#fff;border-color:var(--b)}nav .on{background:var(--b);color:#fff}
+.card{background:var(--c);border:1px solid var(--l);border-radius:12px;padding:12px;margin-bottom:10px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+label{display:block;font-size:13px;opacity:.8}.g>div>*{width:100%;box-sizing:border-box}
+table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid var(--l);text-align:start;vertical-align:top}
+small{opacity:.7}.bar{height:7px;border-radius:4px;background:var(--b)}.bar.b{background:#c98a1b}
+#login{text-align:center;margin-top:20vh}#toast{position:fixed;bottom:16px;inset-inline:0;text-align:center}
+</style></head><body><main>
+<div id="login"><h2>صندوق تشغيل الاستراحة</h2><div id="gbtn"></div><p id="lerr" style="color:#c0392b"></p></div>
+<div id="app" hidden>
+<nav id="nav"><button data-p="entry" class="on">إدخال</button><button data-p="log">السجل</button><button data-p="rep">التقارير</button><button data-p="items">البنود</button><span style="margin-inline-start:auto" id="who"></span></nav>
+
+<section id="entry" class="card"><div class="g">
+<div><label>النوع</label><select id="type"><option>مصروف<option>إيراد</select></div>
+<div><label>التاريخ</label><input type="date" id="date"></div>
+<div><label>السنة الهجرية</label><input type="number" id="hy"></div>
+<div><label>الشهر الهجري (الفترة)</label><select id="hm"></select></div>
+<div><label>المبلغ</label><input type="number" step="0.01" id="amount"></div>
+<div><label>الشخص</label><input id="person" list="people"><datalist id="people"></datalist></div>
+<div><label>الحالة</label><select id="status"><option>مدفوع<option>معلّق</select></div>
+<div style="grid-column:1/-1"><label>البند</label><div id="chain" class="g"></div></div>
+<div style="grid-column:1/-1"><label>الوصف</label><input id="desc"></div></div><br>
+<button class="p" id="save">حفظ</button> <button id="cancel">جديد</button> <button id="del" hidden style="color:#c0392b">حذف</button></section>
+
+<section id="log" hidden class="card"><div class="g"><input id="q" placeholder="بحث"><select id="ft"><option value="">الكل<option>مصروف<option>إيراد</select></div>
+<table><tbody id="lg"></tbody></table></section>
+
+<section id="rep" hidden><div class="card g" id="rc"><div><label>النوع</label><select id="rt"><option>مصروف<option>إيراد</select></div>
+<div style="grid-column:span 2"><label>النطاق</label><select id="rs"></select></div></div><div class="card" id="rr"></div></section>
+
+<section id="items" hidden class="card"><table><tbody id="it"></tbody></table><hr>
+<div class="g"><input id="in" placeholder="اسم البند الجديد"><select id="ip"></select><select id="ik"><option>مصروف<option>إيراد<option>كلاهما</select><button class="p" id="ia">إضافة</button></div>
+<div id="usr" hidden><hr><h4>المستخدمون (صلاحية كاملة)</h4><table><tbody id="ut"></tbody></table><div class="g"><input id="ue" type="email" placeholder="بريد Google"><input id="un" placeholder="الاسم"><button class="p" id="ua">إضافة مستخدم</button></div></div></section>
+</div><div id="toast"></div>
+<script>
+const API_URL='PUT_APPS_SCRIPT_URL',CLIENT_ID='PUT_CLIENT_ID.apps.googleusercontent.com';
+const HM=['محرم','صفر','ربيع الأول','ربيع الثاني','جماد الأولى','جماد الثانية','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
+let tok,S,edit=null,cur='';
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>(+n||0).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
+const toast=m=>{$('toast').textContent=m;setTimeout(()=>$('toast').textContent='',2500)};
+async function api(a,d){const r=await(await fetch(API_URL,{method:'POST',body:JSON.stringify({token:tok,action:a,data:d})})).json();
+ if(!r.ok){if(r.error==='AUTH'){$('login').hidden=false;$('app').hidden=true}throw new Error(r.error)}return r.data}
+const byId=id=>S.items.find(i=>i.ID===id);
+const allKids=p=>S.items.filter(i=>(i.ParentID||'')===p);
+const kids=(p,k)=>allKids(p).filter(i=>i.Active!=0&&(!k||i.Kind==='كلاهما'||i.Kind===k));
+const path=id=>{const a=[];for(let x=byId(id);x;x=byId(x.ParentID))a.unshift(x.Name);return a.join(' ‹ ')};
+const desc=id=>{const s=new Set([id]);let n;do{n=s.size;S.items.forEach(i=>s.has(i.ParentID)&&s.add(i.ID))}while(s.size>n);return s};
+const tree=()=>{const o=[],w=(p,d)=>allKids(p).forEach(i=>{o.push([i,d]);w(i.ID,d+1)});w('',0);return o};
+function hij(d){const p=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{year:'numeric',month:'numeric'}).formatToParts(new Date(d+'T12:00:00'));return[+p.find(x=>x.type==='year').value,+p.find(x=>x.type==='month').value]}
+const today=()=>new Date().toISOString().slice(0,10);
+
+window.onload=()=>{const t=setInterval(()=>{if(!window.google?.accounts)return;clearInterval(t);
+ google.accounts.id.initialize({client_id:CLIENT_ID,callback:r=>{tok=r.credential;start()}});
+ google.accounts.id.renderButton($('gbtn'),{theme:'outline',size:'large',text:'signin_with'})},200)};
+async function start(){try{S=await api('boot')}catch(e){$('lerr').textContent=e.message==='FORBIDDEN'?'هذا الحساب غير مسجّل في النظام':'تعذّر الدخول';return}
+ $('login').hidden=true;$('app').hidden=false;$('who').textContent=S.me.name;
+ if(!$('hm').options.length)init();resetForm();render();loadUsers()}
+
+function init(){$('hm').innerHTML=HM.map((n,i)=>`<option value="${i+1}">${n}`).join('');
+ document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));
+  ['entry','log','rep','items'].forEach(p=>$(p).hidden=p!==b.dataset.p)});
+ $('date').onchange=fillHij;$('type').onchange=()=>chain('');$('cancel').onclick=resetForm;
+ $('save').onclick=saveEntry;$('del').onclick=delEntry;$('q').oninput=$('ft').onchange=renderLog;
+ const [y]=hij(today()),P=(k,yy)=>`<div><label>${k}</label><div class="g"><input type="number" id="${k=='الفترة أ'?'a':'b'}y1" value="${yy}"><select id="${k=='الفترة أ'?'a':'b'}m1">${HM.map((n,i)=>`<option value=${i+1}>${n}`).join('')}</select><input type="number" id="${k=='الفترة أ'?'a':'b'}y2" value="${yy}"><select id="${k=='الفترة أ'?'a':'b'}m2">${HM.map((n,i)=>`<option value=${i+1} ${i==11?'selected':''}>${n}`).join('')}</select></div></div>`;
+ $('rc').insertAdjacentHTML('beforeend',P('الفترة أ',y)+P('الفترة ب',y-1));
+ $('rc').onchange=renderRep;
+ $('ua').onclick=async()=>{try{await api('userAdd',{Email:$('ue').value,Name:$('un').value});$('ue').value=$('un').value='';loadUsers()}catch(e){alert(e.message==='EXISTS'?'المستخدم موجود':e.message==='EMAIL'?'بريد غير صالح':e.message)}};
+ $('ia').onclick=async()=>{if(!$('in').value.trim())return;await api('item',{Name:$('in').value.trim(),ParentID:$('ip').value,Kind:$('ik').value});$('in').value='';S=await api('boot');render();toast('تمت الإضافة')}}
+
+async function loadUsers(){const a=S.me.role==='admin';$('usr').hidden=!a;if(!a)return;const U=await api('users');
+ $('ut').innerHTML=U.map(x=>`<tr><td>${esc(x.Name)}<br><small>${esc(x.Email)}</small><td>${x.Role==='admin'?'مدير':'مستخدم'}<td>${String(x.Email).toLowerCase()===S.me.email?'':`<button data-e="${esc(x.Email)}">إزالة</button>`}`).join('');
+ $('ut').querySelectorAll('button').forEach(b=>b.onclick=async()=>{if(!confirm('إزالة هذا المستخدم؟'))return;try{await api('userDel',{Email:b.dataset.e});loadUsers()}catch(e){alert(e.message)}})}
+function fillHij(){const [y,m]=hij($('date').value||today());$('hy').value=y;$('hm').value=m}
+function chain(id){const p=[];for(let x=id;x;x=byId(x)?.ParentID)p.unshift(x);const box=$('chain');box.innerHTML='';let pid='';
+ for(let i=0;i<=p.length;i++){const k=kids(pid,$('type').value);if(!k.length)break;const s=document.createElement('select');
+  s.innerHTML='<option value="">— اختر —</option>'+k.map(o=>`<option value="${o.ID}" ${o.ID===p[i]?'selected':''}>${esc(o.Name)}</option>`).join('');
+  s.onchange=()=>chain(s.value||p[i-1]||'');box.append(s);pid=p[i];if(!pid)break}
+ cur=id}
+function resetForm(){edit=null;['amount','person','desc'].forEach(i=>$(i).value='');$('date').value=today();$('status').value='مدفوع';fillHij();chain('');$('del').hidden=true;$('save').textContent='حفظ'}
+function startEdit(e){edit=e;$('type').value=e.Type;$('date').value=e.Date||'';$('hy').value=e.HY;$('hm').value=e.HM;$('amount').value=e.Amount;
+ $('person').value=e.Person||'';$('status').value=e.Status;$('desc').value=e.Description||'';chain(e.ItemID);$('del').hidden=false;$('save').textContent='حفظ التعديل';
+ document.querySelector('#nav button').click();scrollTo(0,0)}
+async function saveEntry(){const a=parseFloat($('amount').value);if(!cur||isNaN(a)||!$('date').value)return alert('أكمل البند والمبلغ والتاريخ');
+ const d={Type:$('type').value,Date:$('date').value,HY:+$('hy').value,HM:+$('hm').value,ItemID:cur,Description:$('desc').value,Amount:a,Person:$('person').value,Status:$('status').value,Notes:''};
+ if(edit){Object.assign(d,{ID:edit.ID,UpdatedAt:edit.UpdatedAt,Notes:edit.Notes||''})}
+ try{await api('save',d);S=await api('boot');resetForm();render();toast('تم الحفظ')}catch(e){alert(e.message==='CONFLICT'?'عدّل شخص آخر هذه الحركة، حدّث الصفحة':e.message)}}
+async function delEntry(){if(!edit||!confirm('حذف هذه الحركة؟'))return;await api('del',{ID:edit.ID});S=await api('boot');resetForm();render();toast('تم الحذف')}
+
+function render(){$('people').innerHTML=[...new Set(S.entries.map(e=>e.Person).filter(Boolean))].map(p=>`<option value="${esc(p)}">`).join('');
+ const o=tree(),opts=o.map(([i,d])=>`<option value="${i.ID}">${'— '.repeat(d)}${esc(i.Name)}</option>`).join('');
+ $('ip').innerHTML='<option value="">(بند رئيسي)</option>'+opts;const rs=$('rs').value;$('rs').innerHTML='<option value="">كل البنود</option>'+opts;$('rs').value=rs;
+ $('it').innerHTML=o.map(([i,d])=>`<tr><td style="padding-inline-start:${d*18}px">${esc(i.Name)}<td>${i.Kind}<td><button data-r="${i.ID}">إعادة تسمية</button> <button data-t="${i.ID}">${i.Active==0?'تفعيل':'إيقاف'}</button>`).join('');
+ const ed=(id,ch)=>{const i=byId(id);api('item',Object.assign({ID:id,Name:i.Name,Kind:i.Kind,Active:i.Active!=0},ch)).then(()=>api('boot')).then(r=>{S=r;render()})};
+ $('it').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const n=prompt('الاسم الجديد',byId(b.dataset.r).Name);if(n)ed(b.dataset.r,{Name:n})});
+ $('it').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>ed(b.dataset.t,{Active:byId(b.dataset.t).Active==0}));
+ renderLog();renderRep()}
+function renderLog(){const q=$('q').value.trim(),ty=$('ft').value;
+ const L=S.entries.filter(e=>(!ty||e.Type===ty)&&(!q||(e.Description+path(e.ItemID)+e.Person).includes(q))).sort((a,b)=>(b.HY*12+b.HM)-(a.HY*12+a.HM)||String(b.Date).localeCompare(String(a.Date))).slice(0,300);
+ $('lg').innerHTML=L.map(e=>`<tr><td>${esc(e.Date)}<br><small>${HM[e.HM-1]} ${e.HY}</small><td>${e.Type}<td>${esc(path(e.ItemID))}<br><small>${esc(e.Description)} ${esc(e.Person)}</small><td>${fmt(e.Amount)}<br><small>${e.Status}</small><td><button data-id="${e.ID}">تعديل</button>`).join('');
+ $('lg').querySelectorAll('button').forEach(b=>b.onclick=()=>startEdit(S.entries.find(e=>e.ID===b.dataset.id)))}
+const key=(y,m)=>y*12+m-1;
+function renderRep(){if(!$('ay1'))return;const t=$('rt').value,sc=$('rs').value,r=p=>[key(+$(p+'y1').value,+$(p+'m1').value),key(+$(p+'y2').value,+$(p+'m2').value)];
+ const A=r('a'),B=r('b'),sum=(rg,ids)=>S.entries.filter(e=>e.Type===t&&ids.has(e.ItemID)&&key(e.HY,e.HM)>=rg[0]&&key(e.HY,e.HM)<=rg[1]).reduce((s,e)=>s+(+e.Amount||0),0);
+ const R=allKids(sc).map(k=>{const ids=desc(k.ID);return[k.Name,sum(A,ids),sum(B,ids)]});
+ if(sc)R.push(['(مباشر على هذا البند)',sum(A,new Set([sc])),sum(B,new Set([sc]))]);
+ const tA=R.reduce((s,x)=>s+x[1],0),tB=R.reduce((s,x)=>s+x[2],0),mx=Math.max(1,...R.flatMap(x=>[x[1],x[2]]));
+ const row=(n,a,b)=>`<tr><td>${esc(n)}<div class="bar" style="width:${a/mx*100}%"></div><div class="bar b" style="width:${b/mx*100}%"></div><td>${fmt(a)}<td>${fmt(b)}<td>${fmt(a-b)}<br><small>${b?((a-b)/b*100).toFixed(1)+'%':'—'}</small>`;
+ $('rr').innerHTML='<table><thead><tr><th>البند<th>أ<th>ب<th>الفرق (أ−ب)</thead><tbody>'+R.filter(x=>x[1]||x[2]).map(x=>row(...x)).join('')+row('الإجمالي',tA,tB).replace('<td>','<td><b>')+'</tbody></table>'}
+</script></main></body></html>
