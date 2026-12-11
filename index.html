@@ -1,120 +1,646 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>صندوق الاستراحة</title>
-<script src="https://accounts.google.com/gsi/client" async defer></script>
-<style>
-:root{--b:#1d6b57;--bg:#f5f6f5;--c:#fff;--t:#1b1f1d;--l:#d8dcd9}
-@media(prefers-color-scheme:dark){:root{--bg:#161a18;--c:#212725;--t:#e8ece9;--l:#39413e}}
-body{font:15px system-ui,sans-serif;margin:0;background:var(--bg);color:var(--t)}
-main{max-width:900px;margin:auto;padding:12px}
-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-button,input,select{font:inherit;padding:8px;border:1px solid var(--l);border-radius:8px;background:var(--c);color:var(--t)}
-button{cursor:pointer}button.p{background:var(--b);color:#fff;border-color:var(--b)}nav .on{background:var(--b);color:#fff}
-.card{background:var(--c);border:1px solid var(--l);border-radius:12px;padding:12px;margin-bottom:10px}
-.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
-label{display:block;font-size:13px;opacity:.8}.g>div>*{width:100%;box-sizing:border-box}
-table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid var(--l);text-align:start;vertical-align:top}
-small{opacity:.7}.bar{height:7px;border-radius:4px;background:var(--b)}.bar.b{background:#c98a1b}
-#login{text-align:center;margin-top:20vh}#toast{position:fixed;bottom:16px;inset-inline:0;text-align:center}
-</style></head><body><main>
-<div id="login"><h2>صندوق تشغيل الاستراحة</h2><div id="gbtn"></div><p id="lerr" style="color:#c0392b"></p></div>
-<div id="app" hidden>
-<nav id="nav"><button data-p="entry" class="on">إدخال</button><button data-p="log">السجل</button><button data-p="rep">التقارير</button><button data-p="items">البنود</button><span style="margin-inline-start:auto" id="who"></span></nav>
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>صندوق الاستراحة</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#640023','light-on-primary': '#FFFFFF','light-primary-container': '#881337','light-on-primary-container': '#FF93A6',
+        'light-secondary': '#006A61','light-on-secondary': '#FFFFFF','light-secondary-container': '#86F2E4','light-on-secondary-container': '#006F66',
+        'light-tertiary': '#003720','light-on-tertiary': '#FFFFFF','light-tertiary-container': '#005031','light-on-tertiary-container': '#7EC199',
+        'light-error': '#BA1A1A','light-on-error': '#FFFFFF','light-error-container': '#FFDAD6','light-on-error-container': '#93000A',
+        'light-background': '#FAF9F7','light-on-background': '#1A1C1B','light-surface': '#FAF9F7','light-surface-dim': '#DADAD8','light-surface-bright': '#FAF9F7',
+        'light-surface-container-lowest': '#FFFFFF','light-surface-container-low': '#F4F3F1','light-surface-container': '#EFEEEC','light-surface-container-high': '#E9E8E6','light-surface-container-highest': '#E3E2E0',
+        'light-on-surface': '#1A1C1B','light-surface-variant': '#FBDBDE','light-on-surface-variant': '#574144','light-outline': '#8A7174','light-outline-variant': '#DEBFC2',
+        'light-inverse-surface': '#2F3130','light-inverse-on-surface': '#F1F1EF','light-inverse-primary': '#FFB2BD',
+        'dark-primary': '#FFB2BD','dark-on-primary': '#670024','dark-primary-container': '#881337','dark-on-primary-container': '#FF93A6',
+        'dark-secondary': '#6BD8CB','dark-on-secondary': '#003732','dark-secondary-container': '#29A195','dark-on-secondary-container': '#001D1A',
+        'dark-tertiary': '#91D5AC','dark-on-tertiary': '#003921','dark-tertiary-container': '#005031','dark-on-tertiary-container': '#7EC199',
+        'dark-error': '#FFB4AB','dark-on-error': '#690005','dark-error-container': '#93000A','dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121413','dark-on-background': '#E3E2E0','dark-surface': '#121413','dark-surface-dim': '#121413','dark-surface-bright': '#383938',
+        'dark-surface-container-lowest': '#0D0E0E','dark-surface-container-low': '#1A1C1B','dark-surface-container': '#1E201F','dark-surface-container-high': '#292A29','dark-surface-container-highest': '#343534',
+        'dark-on-surface': '#E3E2E0','dark-surface-variant': '#574144','dark-on-surface-variant': '#DEBFC2','dark-outline': '#A58A8D','dark-outline-variant': '#574144',
+        'dark-inverse-surface': '#E3E2E0','dark-inverse-on-surface': '#2F3130','dark-inverse-primary': '#AA304F',
+      },
+      borderRadius: {'sm': '4px','DEFAULT': '8px','md': '12px','lg': '16px','full': '9999px'},
+      spacing: {'gutter-xs': '4px','gutter-sm': '8px','gutter-md': '16px','gutter-lg': '24px','gutter-xl': '32px','section': '24px','page-margin': '16px'},
+      fontFamily: {'display': ['"Tajawal"', 'sans-serif'],'headline': ['"Tajawal"', 'sans-serif'],'title': ['"Tajawal"', 'sans-serif'],'body': ['"Noto Sans Arabic"', 'sans-serif'],'label': ['"Noto Sans Arabic"', 'sans-serif']},
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {'state-change': '120ms','surface-enter': '200ms'},
+      transitionDelay: {'state-change': '0ms','surface-enter': '0ms'},
+      transitionTimingFunction: {'state-change': 'ease-out','surface-enter': 'cubic-bezier(0.2, 0, 0, 1)'},
+    },
+  },
+};
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700&amp;family=Noto+Sans+Arabic:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined{display:inline-block;width:1em;height:1em;line-height:1 !important;box-sizing:content-box;overflow:hidden;white-space:nowrap;direction:ltr;vertical-align:middle}
+    [hidden]{display:none !important}
+    [dir="rtl"] select{background-position:left 0.65rem center;padding-inline-start:0.75rem;padding-inline-end:2rem}
+  </style>
+  <script>try{if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')}catch(_){}</script>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+    <main class="w-full max-w-5xl mx-auto px-gutter-md md:px-gutter-lg pt-gutter-lg pb-24 flex-1">
 
-<section id="entry" class="card"><div class="g">
-<div><label>النوع</label><select id="type"><option>مصروف<option>إيراد</select></div>
-<div><label>التاريخ</label><input type="date" id="date"></div>
-<div><label>السنة الهجرية</label><input type="number" id="hy"></div>
-<div><label>الشهر الهجري (الفترة)</label><select id="hm"></select></div>
-<div><label>المبلغ</label><input type="number" step="0.01" id="amount"></div>
-<div><label>الشخص</label><input id="person" list="people"><datalist id="people"></datalist></div>
-<div><label>الحالة</label><select id="status"><option>مدفوع<option>معلّق</select></div>
-<div style="grid-column:1/-1"><label>البند</label><div id="chain" class="g"></div></div>
-<div style="grid-column:1/-1"><label>الوصف</label><input id="desc"></div></div><br>
-<button class="p" id="save">حفظ</button> <button id="cancel">جديد</button> <button id="del" hidden style="color:#c0392b">حذف</button></section>
+      <div id="login" class="min-h-[75vh] flex items-center justify-center">
+        <div class="w-full max-w-md rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low p-gutter-xl text-center flex flex-col items-center gap-gutter-md">
+          <div class="w-12 h-12 rounded-md bg-light-surface-variant dark:bg-dark-surface-variant text-light-primary dark:text-dark-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[28px]" aria-hidden="true">account_balance_wallet</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">صندوق تشغيل الاستراحة</h2>
+            <p class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">سجّل الدخول بحساب Google المصرّح له للوصول إلى السجل والتقارير</p>
+          </div>
+          <div id="gbtn" class="pt-gutter-sm"></div>
+          <p id="lerr" class="text-body-sm text-light-error dark:text-dark-error"></p>
+        </div>
+      </div>
 
-<section id="log" hidden class="card"><div class="g"><input id="q" placeholder="بحث"><select id="ft"><option value="">الكل<option>مصروف<option>إيراد</select></div>
-<table><tbody id="lg"></tbody></table></section>
+      <div id="app" hidden class="flex flex-col gap-gutter-lg">
 
-<section id="rep" hidden><div class="card g" id="rc"><div><label>النوع</label><select id="rt"><option>مصروف<option>إيراد</select></div>
-<div style="grid-column:span 2"><label>النطاق</label><select id="rs"></select></div></div><div class="card" id="rr"></div></section>
+        <header class="rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low px-gutter-md py-gutter-sm md:px-gutter-lg md:py-gutter-md flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <div class="w-9 h-9 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">account_balance_wallet</span>
+              </div>
+              <h1 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">صندوق الاستراحة</h1>
+            </div>
+            <span id="who" class="md:hidden px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant text-label-sm"></span>
+          </div>
 
-<section id="items" hidden class="card"><table><tbody id="it"></tbody></table><hr>
-<div class="g"><input id="in" placeholder="اسم البند الجديد"><select id="ip"></select><select id="ik"><option>مصروف<option>إيراد<option>كلاهما</select><button class="p" id="ia">إضافة</button></div>
-<div id="usr" hidden><hr><h4>المستخدمون (صلاحية كاملة)</h4><table><tbody id="ut"></tbody></table><div class="g"><input id="ue" type="email" placeholder="بريد Google"><input id="un" placeholder="الاسم"><button class="p" id="ua">إضافة مستخدم</button></div></div></section>
-</div><div id="toast"></div>
-<script>
-const API_URL='https://script.google.com/macros/s/AKfycbznJewDZomeV6tWC3fIv4joGjoSUFp1-tIi-VvbrD_NXY1MrXCR4AwslfDYTqsDtWyR6g/exec',CLIENT_ID='256484341117-rcgd8pom7c3e2f5denkf5pu55va9elnc.apps.googleusercontent.com';
-const HM=['محرم','صفر','ربيع الأول','ربيع الثاني','جماد الأولى','جماد الثانية','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
-let tok,S,edit=null,cur='';
-const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const fmt=n=>(+n||0).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
-const toast=m=>{$('toast').textContent=m;setTimeout(()=>$('toast').textContent='',2500)};
-async function api(a,d){const r=await(await fetch(API_URL,{method:'POST',body:JSON.stringify({token:tok,action:a,data:d})})).json();
- if(!r.ok){if(r.error==='AUTH'){$('login').hidden=false;$('app').hidden=true}throw new Error(r.error)}return r.data}
-const byId=id=>S.items.find(i=>i.ID===id);
-const allKids=p=>S.items.filter(i=>(i.ParentID||'')===p);
-const kids=(p,k)=>allKids(p).filter(i=>i.Active!=0&&(!k||i.Kind==='كلاهما'||i.Kind===k));
-const path=id=>{const a=[];for(let x=byId(id);x;x=byId(x.ParentID))a.unshift(x.Name);return a.join(' ‹ ')};
-const desc=id=>{const s=new Set([id]);let n;do{n=s.size;S.items.forEach(i=>s.has(i.ParentID)&&s.add(i.ID))}while(s.size>n);return s};
-const tree=()=>{const o=[],w=(p,d)=>allKids(p).forEach(i=>{o.push([i,d]);w(i.ID,d+1)});w('',0);return o};
-function hij(d){const p=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{year:'numeric',month:'numeric'}).formatToParts(new Date(d+'T12:00:00'));return[+p.find(x=>x.type==='year').value,+p.find(x=>x.type==='month').value]}
-const today=()=>new Date().toISOString().slice(0,10);
+          <nav id="nav" role="tablist" aria-label="أقسام التطبيق" class="grid grid-cols-4 sm:flex sm:flex-wrap items-center gap-gutter-xs p-gutter-xs rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60">
+            <button data-p="entry" role="tab" aria-selected="true" class="on inline-flex items-center justify-center gap-1 sm:gap-gutter-xs px-gutter-xs sm:px-gutter-md py-gutter-xs rounded font-label text-label-sm sm:text-label-lg transition-colors duration-state-change ease-state-change bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">
+              <span class="material-symbols-outlined text-[16px] sm:text-[18px]" aria-hidden="true">add_circle</span><span>إدخال</span>
+            </button>
+            <button data-p="log" role="tab" aria-selected="false" class="inline-flex items-center justify-center gap-1 sm:gap-gutter-xs px-gutter-xs sm:px-gutter-md py-gutter-xs rounded font-label text-label-sm sm:text-label-lg transition-colors duration-state-change ease-state-change text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+              <span class="material-symbols-outlined text-[16px] sm:text-[18px]" aria-hidden="true">receipt_long</span><span>السجل</span>
+            </button>
+            <button data-p="rep" role="tab" aria-selected="false" class="inline-flex items-center justify-center gap-1 sm:gap-gutter-xs px-gutter-xs sm:px-gutter-md py-gutter-xs rounded font-label text-label-sm sm:text-label-lg transition-colors duration-state-change ease-state-change text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+              <span class="material-symbols-outlined text-[16px] sm:text-[18px]" aria-hidden="true">bar_chart</span><span>التقارير</span>
+            </button>
+            <button data-p="items" role="tab" aria-selected="false" class="inline-flex items-center justify-center gap-1 sm:gap-gutter-xs px-gutter-xs sm:px-gutter-md py-gutter-xs rounded font-label text-label-sm sm:text-label-lg transition-colors duration-state-change ease-state-change text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+              <span class="material-symbols-outlined text-[16px] sm:text-[18px]" aria-hidden="true">account_tree</span><span>البنود</span>
+            </button>
+          </nav>
 
-window.onload=()=>{const t=setInterval(()=>{if(!window.google?.accounts)return;clearInterval(t);
- google.accounts.id.initialize({client_id:CLIENT_ID,callback:r=>{tok=r.credential;start()}});
- google.accounts.id.renderButton($('gbtn'),{theme:'outline',size:'large',text:'signin_with'})},200)};
-async function start(){try{S=await api('boot')}catch(e){$('lerr').textContent=e.message==='FORBIDDEN'?'هذا الحساب غير مسجّل في النظام':'تعذّر الدخول';return}
- $('login').hidden=true;$('app').hidden=false;$('who').textContent=S.me.name;
- if(!$('hm').options.length)init();resetForm();render();loadUsers()}
+          <div class="hidden md:flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60">
+            <span class="material-symbols-outlined text-[16px] text-light-primary dark:text-dark-primary" aria-hidden="true">person</span>
+            <span id="who-desktop" class="text-label-sm text-light-on-surface dark:text-dark-on-surface"></span>
+          </div>
+        </header>
 
-function init(){$('hm').innerHTML=HM.map((n,i)=>`<option value="${i+1}">${n}`).join('');
- document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));
-  ['entry','log','rep','items'].forEach(p=>$(p).hidden=p!==b.dataset.p)});
- $('date').onchange=fillHij;$('type').onchange=()=>chain('');$('cancel').onclick=resetForm;
- $('save').onclick=saveEntry;$('del').onclick=delEntry;$('q').oninput=$('ft').onchange=renderLog;
- const [y]=hij(today()),P=(k,yy)=>`<div><label>${k}</label><div class="g"><input type="number" id="${k=='الفترة أ'?'a':'b'}y1" value="${yy}"><select id="${k=='الفترة أ'?'a':'b'}m1">${HM.map((n,i)=>`<option value=${i+1}>${n}`).join('')}</select><input type="number" id="${k=='الفترة أ'?'a':'b'}y2" value="${yy}"><select id="${k=='الفترة أ'?'a':'b'}m2">${HM.map((n,i)=>`<option value=${i+1} ${i==11?'selected':''}>${n}`).join('')}</select></div></div>`;
- $('rc').insertAdjacentHTML('beforeend',P('الفترة أ',y)+P('الفترة ب',y-1));
- $('rc').onchange=renderRep;
- $('ua').onclick=async()=>{try{await api('userAdd',{Email:$('ue').value,Name:$('un').value});$('ue').value=$('un').value='';loadUsers()}catch(e){alert(e.message==='EXISTS'?'المستخدم موجود':e.message==='EMAIL'?'بريد غير صالح':e.message)}};
- $('ia').onclick=async()=>{if(!$('in').value.trim())return;await api('item',{Name:$('in').value.trim(),ParentID:$('ip').value,Kind:$('ik').value});$('in').value='';S=await api('boot');render();toast('تمت الإضافة')}}
+        <section id="entry" role="tabpanel" class="rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low p-gutter-lg flex flex-col gap-gutter-lg">
+          <div class="border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60 pb-gutter-md">
+            <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">تسجيل حركة مالية</h2>
+            <p class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">أدخل بيانات المصروف أو الإيراد مع تحديد الفترة الهجرية والبند</p>
+          </div>
 
-async function loadUsers(){const a=S.me.role==='admin';$('usr').hidden=!a;if(!a)return;const U=await api('users');
- $('ut').innerHTML=U.map(x=>`<tr><td>${esc(x.Name)}<br><small>${esc(x.Email)}</small><td>${x.Role==='admin'?'مدير':'مستخدم'}<td>${String(x.Email).toLowerCase()===S.me.email?'':`<button data-e="${esc(x.Email)}">إزالة</button>`}`).join('');
- $('ut').querySelectorAll('button').forEach(b=>b.onclick=async()=>{if(!confirm('إزالة هذا المستخدم؟'))return;try{await api('userDel',{Email:b.dataset.e});loadUsers()}catch(e){alert(e.message)}})}
-function fillHij(){const [y,m]=hij($('date').value||today());$('hy').value=y;$('hm').value=m}
-function chain(id){const p=[];for(let x=id;x;x=byId(x)?.ParentID)p.unshift(x);const box=$('chain');box.innerHTML='';let pid='';
- for(let i=0;i<=p.length;i++){const k=kids(pid,$('type').value);if(!k.length)break;const s=document.createElement('select');
-  s.innerHTML='<option value="">— اختر —</option>'+k.map(o=>`<option value="${o.ID}" ${o.ID===p[i]?'selected':''}>${esc(o.Name)}</option>`).join('');
-  s.onchange=()=>chain(s.value||p[i-1]||'');box.append(s);pid=p[i];if(!pid)break}
- cur=id}
-function resetForm(){edit=null;['amount','person','desc'].forEach(i=>$(i).value='');$('date').value=today();$('status').value='مدفوع';fillHij();chain('');$('del').hidden=true;$('save').textContent='حفظ'}
-function startEdit(e){edit=e;$('type').value=e.Type;$('date').value=e.Date||'';$('hy').value=e.HY;$('hm').value=e.HM;$('amount').value=e.Amount;
- $('person').value=e.Person||'';$('status').value=e.Status;$('desc').value=e.Description||'';chain(e.ItemID);$('del').hidden=false;$('save').textContent='حفظ التعديل';
- document.querySelector('#nav button').click();scrollTo(0,0)}
-async function saveEntry(){const a=parseFloat($('amount').value);if(!cur||isNaN(a)||!$('date').value)return alert('أكمل البند والمبلغ والتاريخ');
- const d={Type:$('type').value,Date:$('date').value,HY:+$('hy').value,HM:+$('hm').value,ItemID:cur,Description:$('desc').value,Amount:a,Person:$('person').value,Status:$('status').value,Notes:''};
- if(edit){Object.assign(d,{ID:edit.ID,UpdatedAt:edit.UpdatedAt,Notes:edit.Notes||''})}
- try{await api('save',d);S=await api('boot');resetForm();render();toast('تم الحفظ')}catch(e){alert(e.message==='CONFLICT'?'عدّل شخص آخر هذه الحركة، حدّث الصفحة':e.message)}}
-async function delEntry(){if(!edit||!confirm('حذف هذه الحركة؟'))return;await api('del',{ID:edit.ID});S=await api('boot');resetForm();render();toast('تم الحذف')}
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="type" class="text-label-sm font-label text-light-on-surface-variant dark:text-dark-on-surface-variant">النوع</label>
+              <select id="type" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-gutter-sm text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary outline-none"><option>مصروف</option><option>إيراد</option></select>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="date" class="text-label-sm font-label text-light-on-surface-variant dark:text-dark-on-surface-variant">التاريخ</label>
+              <input type="date" id="date" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-gutter-sm text-body-md text-light-on-surface dark:text-dark-on-surface tabular-nums focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary outline-none">
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="hy" class="text-label-sm font-label text-light-on-surface-variant dark:text-dark-on-surface-variant">السنة الهجرية</label>
+              <input type="number" id="hy" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-gutter-sm text-body-md text-light-on-surface dark:text-dark-on-surface tabular-nums focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary outline-none">
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="hm" class="text-label-sm font-label text-light-on-surface-variant dark:text-dark-on-surface-variant">الشهر الهجري (الفترة)</label>
+              <select id="hm" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-gutter-sm text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary outline-none"></select>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="amount" class="text-label-sm font-label text-light-on-surface-variant dark:text-dark-on-surface-variant">المبلغ</label>
+              <input type="number" step="0.01" id="amount" placeholder="0.00" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-gutter-sm text-body-md font-medium text-light-on-surface dark:text-dark-on-surface tabular-nums focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary outline-none">
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="person" class="text-label-sm font-label text-light-on-surface-variant dark:text-dark-on-surface-variant">الشخص</label>
+              <input id="person" list="people" placeholder="اسم الشخص" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-gutter-sm text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary outline-none">
+              <datalist id="people"></datalist>
+            </div>
+            <div class="flex flex-col gap-gutter-xs sm:col-span-2">
+              <label for="status" class="text-label-sm font-label text-light-on-surface-variant dark:text-dark-on-surface-variant">الحالة</label>
+              <select id="status" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-gutter-sm text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary outline-none"><option>مدفوع</option><option>معلّق</option></select>
+            </div>
+            <div class="col-span-full flex flex-col gap-gutter-xs">
+              <label class="text-label-sm font-label text-light-on-surface-variant dark:text-dark-on-surface-variant">البند</label>
+              <div id="chain" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-sm"></div>
+            </div>
+            <div class="col-span-full flex flex-col gap-gutter-xs">
+              <label for="desc" class="text-label-sm font-label text-light-on-surface-variant dark:text-dark-on-surface-variant">الوصف</label>
+              <input id="desc" placeholder="تفاصيل إضافية عن الحركة..." class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-gutter-sm text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary outline-none">
+            </div>
+          </div>
 
-function render(){$('people').innerHTML=[...new Set(S.entries.map(e=>e.Person).filter(Boolean))].map(p=>`<option value="${esc(p)}">`).join('');
- const o=tree(),opts=o.map(([i,d])=>`<option value="${i.ID}">${'— '.repeat(d)}${esc(i.Name)}</option>`).join('');
- $('ip').innerHTML='<option value="">(بند رئيسي)</option>'+opts;const rs=$('rs').value;$('rs').innerHTML='<option value="">كل البنود</option>'+opts;$('rs').value=rs;
- $('it').innerHTML=o.map(([i,d])=>`<tr><td style="padding-inline-start:${d*18}px">${esc(i.Name)}<td>${i.Kind}<td><button data-r="${i.ID}">إعادة تسمية</button> <button data-t="${i.ID}">${i.Active==0?'تفعيل':'إيقاف'}</button>`).join('');
- const ed=(id,ch)=>{const i=byId(id);api('item',Object.assign({ID:id,Name:i.Name,Kind:i.Kind,Active:i.Active!=0},ch)).then(()=>api('boot')).then(r=>{S=r;render()})};
- $('it').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const n=prompt('الاسم الجديد',byId(b.dataset.r).Name);if(n)ed(b.dataset.r,{Name:n})});
- $('it').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>ed(b.dataset.t,{Active:byId(b.dataset.t).Active==0}));
- renderLog();renderRep()}
-function renderLog(){const q=$('q').value.trim(),ty=$('ft').value;
- const L=S.entries.filter(e=>(!ty||e.Type===ty)&&(!q||(e.Description+path(e.ItemID)+e.Person).includes(q))).sort((a,b)=>(b.HY*12+b.HM)-(a.HY*12+a.HM)||String(b.Date).localeCompare(String(a.Date))).slice(0,300);
- $('lg').innerHTML=L.map(e=>`<tr><td>${esc(e.Date)}<br><small>${HM[e.HM-1]} ${e.HY}</small><td>${e.Type}<td>${esc(path(e.ItemID))}<br><small>${esc(e.Description)} ${esc(e.Person)}</small><td>${fmt(e.Amount)}<br><small>${e.Status}</small><td><button data-id="${e.ID}">تعديل</button>`).join('');
- $('lg').querySelectorAll('button').forEach(b=>b.onclick=()=>startEdit(S.entries.find(e=>e.ID===b.dataset.id)))}
-const key=(y,m)=>y*12+m-1;
-function renderRep(){if(!$('ay1'))return;const t=$('rt').value,sc=$('rs').value,r=p=>[key(+$(p+'y1').value,+$(p+'m1').value),key(+$(p+'y2').value,+$(p+'m2').value)];
- const A=r('a'),B=r('b'),sum=(rg,ids)=>S.entries.filter(e=>e.Type===t&&ids.has(e.ItemID)&&key(e.HY,e.HM)>=rg[0]&&key(e.HY,e.HM)<=rg[1]).reduce((s,e)=>s+(+e.Amount||0),0);
- const R=allKids(sc).map(k=>{const ids=desc(k.ID);return[k.Name,sum(A,ids),sum(B,ids)]});
- if(sc)R.push(['(مباشر على هذا البند)',sum(A,new Set([sc])),sum(B,new Set([sc]))]);
- const tA=R.reduce((s,x)=>s+x[1],0),tB=R.reduce((s,x)=>s+x[2],0),mx=Math.max(1,...R.flatMap(x=>[x[1],x[2]]));
- const row=(n,a,b)=>`<tr><td>${esc(n)}<div class="bar" style="width:${a/mx*100}%"></div><div class="bar b" style="width:${b/mx*100}%"></div><td>${fmt(a)}<td>${fmt(b)}<td>${fmt(a-b)}<br><small>${b?((a-b)/b*100).toFixed(1)+'%':'—'}</small>`;
- $('rr').innerHTML='<table><thead><tr><th>البند<th>أ<th>ب<th>الفرق (أ−ب)</thead><tbody>'+R.filter(x=>x[1]||x[2]).map(x=>row(...x)).join('')+row('الإجمالي',tA,tB).replace('<td>','<td><b>')+'</tbody></table>'}
-</script></main></body></html>
+          <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-md border-t border-light-outline-variant/60 dark:border-dark-outline-variant/60">
+            <button id="save" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change">حفظ</button>
+            <button id="cancel" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-label text-label-lg hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors duration-state-change">جديد</button>
+            <button id="del" hidden class="ms-auto inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-error/30 dark:border-dark-error/30 bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change">حذف</button>
+          </div>
+        </section>
+
+        <section id="log" role="tabpanel" hidden class="rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+            <div class="md:col-span-2 relative flex items-center">
+              <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant absolute start-3 pointer-events-none" aria-hidden="true">search</span>
+              <input id="q" placeholder="بحث بالوصف، البند، أو الشخص..." class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container ps-10 pe-gutter-md py-gutter-sm text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary outline-none">
+            </div>
+            <div>
+              <select id="ft" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-gutter-sm text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary outline-none"><option value>الكل</option><option>مصروف</option><option>إيراد</option></select>
+            </div>
+          </div>
+          <div class="rounded border border-light-outline-variant/70 dark:border-dark-outline-variant/70 overflow-x-auto">
+            <table class="w-full border-collapse text-start">
+              <thead>
+                <tr class="bg-light-surface-container-low dark:bg-dark-surface-container border-b border-light-outline-variant dark:border-dark-outline-variant">
+                  <th class="px-gutter-md py-gutter-sm text-start text-label-sm font-label text-light-on-surface-variant dark:text-dark-on-surface-variant">التاريخ</th>
+                  <th class="px-gutter-md py-gutter-sm text-start text-label-sm font-label text-light-on-surface-variant dark:text-dark-on-surface-variant">النوع</th>
+                  <th class="px-gutter-md py-gutter-sm text-start text-label-sm font-label text-light-on-surface-variant dark:text-dark-on-surface-variant">البند والتفاصيل</th>
+                  <th class="px-gutter-md py-gutter-sm text-start text-label-sm font-label text-light-on-surface-variant dark:text-dark-on-surface-variant">المبلغ والحالة</th>
+                  <th class="px-gutter-md py-gutter-sm text-start text-label-sm font-label text-light-on-surface-variant dark:text-dark-on-surface-variant">إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="lg" class="divide-y divide-light-outline-variant/50 dark:divide-dark-outline-variant/50"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="rep" role="tabpanel" hidden class="flex flex-col gap-gutter-md">
+          <div class="rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60 pb-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[20px] text-light-primary dark:text-dark-primary" aria-hidden="true">analytics</span>
+                <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">مقارنة الفترات المالية</h2>
+              </div>
+              <div class="flex items-center gap-gutter-md text-label-sm font-label">
+                <span class="inline-flex items-center gap-gutter-xs text-light-primary dark:text-dark-primary"><span class="w-2.5 h-2.5 rounded-full bg-light-primary dark:bg-dark-primary inline-block"></span>الفترة أ</span>
+                <span class="inline-flex items-center gap-gutter-xs text-light-secondary dark:text-dark-secondary"><span class="w-2.5 h-2.5 rounded-full bg-light-secondary dark:bg-dark-secondary inline-block"></span>الفترة ب</span>
+              </div>
+            </div>
+            <div id="rc" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="rt" class="text-label-sm font-label text-light-on-surface-variant dark:text-dark-on-surface-variant">النوع</label>
+                <select id="rt" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-gutter-sm text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary outline-none"><option>مصروف</option><option>إيراد</option></select>
+              </div>
+              <div class="md:col-span-2 flex flex-col gap-gutter-xs">
+                <label for="rs" class="text-label-sm font-label text-light-on-surface-variant dark:text-dark-on-surface-variant">النطاق</label>
+                <select id="rs" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-gutter-sm text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary outline-none"></select>
+              </div>
+            </div>
+          </div>
+          <div id="rr" class="flex flex-col gap-gutter-md"></div>
+        </section>
+
+        <section id="items" role="tabpanel" hidden class="flex flex-col gap-gutter-md">
+          <div class="rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low p-gutter-lg flex flex-col gap-gutter-md">
+            <div>
+              <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">شجرة البنود</h2>
+              <p class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">تنظيم البنود الرئيسية والفرعية للمصروفات والإيرادات</p>
+            </div>
+            <div class="rounded border border-light-outline-variant/70 dark:border-dark-outline-variant/70 overflow-x-auto">
+              <table class="w-full border-collapse text-start">
+                <thead>
+                  <tr class="bg-light-surface-container-low dark:bg-dark-surface-container border-b border-light-outline-variant dark:border-dark-outline-variant">
+                    <th class="px-gutter-md py-gutter-sm text-start text-label-sm font-label text-light-on-surface-variant dark:text-dark-on-surface-variant">البند</th>
+                    <th class="px-gutter-md py-gutter-sm text-start text-label-sm font-label text-light-on-surface-variant dark:text-dark-on-surface-variant">النوع</th>
+                    <th class="px-gutter-md py-gutter-sm text-start text-label-sm font-label text-light-on-surface-variant dark:text-dark-on-surface-variant">إدارة</th>
+                  </tr>
+                </thead>
+                <tbody id="it" class="divide-y divide-light-outline-variant/50 dark:divide-dark-outline-variant/50"></tbody>
+              </table>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-sm pt-gutter-md border-t border-light-outline-variant/60 dark:border-dark-outline-variant/60">
+              <input id="in" placeholder="اسم البند الجديد" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-gutter-sm text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary outline-none">
+              <select id="ip" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-gutter-sm text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary outline-none"></select>
+              <select id="ik" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-gutter-sm text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary outline-none"><option>مصروف</option><option>إيراد</option><option>كلاهما</option></select>
+              <button id="ia" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change">إضافة</button>
+            </div>
+          </div>
+
+          <div id="usr" hidden class="rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low p-gutter-lg flex flex-col gap-gutter-md">
+            <h4 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">المستخدمون (صلاحية كاملة)</h4>
+            <div class="rounded border border-light-outline-variant/70 dark:border-dark-outline-variant/70 overflow-x-auto">
+              <table class="w-full border-collapse text-start"><tbody id="ut" class="divide-y divide-light-outline-variant/50 dark:divide-dark-outline-variant/50"></tbody></table>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm pt-gutter-sm">
+              <input id="ue" type="email" placeholder="بريد Google" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-gutter-sm text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary outline-none">
+              <input id="un" placeholder="الاسم" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-gutter-sm text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary outline-none">
+              <button id="ua" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change">إضافة مستخدم</button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+  <div id="toast" class="fixed bottom-4 inset-x-0 flex justify-center pointer-events-none z-50"></div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwehuPHKbGyLzI7v3gee_r91UCXw58vYrsf1TdxrHMx8VO7jtRIX_DNnEpJOBwoxQk5IQ/exec', CLIENT_ID = '256484341117-rcgd8pom7c3e2f5denkf5pu55va9elnc.apps.googleusercontent.com';
+    const HM = ['محرم','صفر','ربيع الأول','ربيع الثاني','جماد الأولى','جماد الثانية','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
+    let tok, S, edit = null, cur = '';
+    const $ = i => document.getElementById(i);
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const fmt = n => (+n || 0).toLocaleString('en', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    const toast = m => {
+      $('toast').innerHTML = m ? `<span class="px-gutter-lg py-gutter-sm rounded-full bg-light-inverse-surface dark:bg-dark-inverse-surface text-light-inverse-on-surface dark:text-dark-inverse-on-surface text-label-lg font-label shadow-sm">${esc(m)}</span>` : '';
+      if (m) setTimeout(() => $('toast').innerHTML = '', 2500);
+    };
+    const ERR = { CONFLICT: 'عدّل شخص آخر هذه الحركة، حدّث الصفحة', AUTH: 'انتهت الجلسة، سجّل الدخول ثم أعد المحاولة', FORBIDDEN: 'غير مصرّح', INVALID: 'بيانات غير صالحة', EXISTS: 'المستخدم موجود', EMAIL: 'بريد غير صالح', SELF: 'لا يمكن إزالة حسابك' };
+    const errMsg = e => ERR[e.message] || e.message;
+
+    async function api(a, d) {
+      const r = await (await fetch(API_URL, { method: 'POST', body: JSON.stringify({ token: tok, action: a, data: d }) })).json();
+      if (!r.ok) {
+        if (r.error === 'AUTH') { $('login').hidden = false; $('app').hidden = true; }
+        throw new Error(r.error);
+      }
+      return r.data;
+    }
+
+    const byId = id => S.items.find(i => i.ID === id);
+    const allKids = p => S.items.filter(i => (i.ParentID || '') === p);
+    const kids = (p, k) => allKids(p).filter(i => i.Active != 0 && (!k || i.Kind === 'كلاهما' || i.Kind === k));
+    const path = id => { const a = []; for (let x = byId(id); x; x = byId(x.ParentID)) a.unshift(x.Name); return a.join(' ‹ '); };
+    const desc = id => { const s = new Set([id]); let n; do { n = s.size; S.items.forEach(i => s.has(i.ParentID) && s.add(i.ID)); } while (s.size > n); return s; };
+    const tree = () => { const o = [], w = (p, d) => allKids(p).forEach(i => { o.push([i, d]); w(i.ID, d + 1); }); w('', 0); return o; };
+    function hij(d) {
+      const p = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { year: 'numeric', month: 'numeric' }).formatToParts(new Date(d + 'T12:00:00'));
+      return [+p.find(x => x.type === 'year').value, +p.find(x => x.type === 'month').value];
+    }
+    const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+
+    window.onload = () => {
+      const t = setInterval(() => {
+        if (!window.google?.accounts) return;
+        clearInterval(t);
+        google.accounts.id.initialize({ client_id: CLIENT_ID, callback: r => { tok = r.credential; start(); } });
+        google.accounts.id.renderButton($('gbtn'), { theme: 'outline', size: 'large', text: 'signin_with' });
+      }, 200);
+    };
+
+    async function start() {
+      try {
+        S = await api('boot');
+      } catch (e) {
+        $('lerr').textContent = e.message === 'FORBIDDEN' ? 'هذا الحساب غير مسجّل في النظام' : 'تعذّر الدخول';
+        return;
+      }
+      $('lerr').textContent = '';
+      $('login').hidden = true;
+      $('app').hidden = false;
+      $('who').textContent = S.me.name;
+      $('who-desktop').textContent = S.me.name;
+      if (!$('hm').options.length) { init(); resetForm(); }
+      render();
+      loadUsers();
+    }
+
+    function init() {
+      $('hm').innerHTML = HM.map((n, i) => `<option value="${i + 1}">${n}</option>`).join('');
+      const activeClasses = ['on', 'bg-light-primary', 'dark:bg-dark-primary', 'text-light-on-primary', 'dark:text-dark-on-primary'];
+      const inactiveClasses = ['text-light-on-surface-variant', 'dark:text-dark-on-surface-variant', 'hover:bg-light-surface-container-high', 'dark:hover:bg-dark-surface-container-high'];
+      document.querySelectorAll('#nav button').forEach(b => b.onclick = () => {
+        document.querySelectorAll('#nav button').forEach(x => {
+          const on = x === b;
+          x.classList.remove(...activeClasses, ...inactiveClasses);
+          x.classList.add(...(on ? activeClasses : inactiveClasses));
+          x.setAttribute('aria-selected', on);
+        });
+        ['entry', 'log', 'rep', 'items'].forEach(p => $(p).hidden = p !== b.dataset.p);
+      });
+      $('date').onchange = fillHij;
+      $('type').onchange = () => chain('');
+      $('cancel').onclick = resetForm;
+      $('save').onclick = saveEntry;
+      $('del').onclick = delEntry;
+      $('q').oninput = $('ft').onchange = renderLog;
+
+      const [y] = hij(today());
+      const P = (k, yy) => {
+        const p = k === 'الفترة أ' ? 'a' : 'b';
+        const isA = p === 'a';
+        const badgeCls = isA ? 'bg-light-primary/10 dark:bg-dark-primary/15 text-light-primary dark:text-dark-primary' : 'bg-light-secondary/10 dark:bg-dark-secondary/15 text-light-secondary dark:text-dark-secondary';
+        const borderCls = isA ? 'border-light-primary/25 dark:border-dark-primary/25' : 'border-light-secondary/25 dark:border-dark-secondary/25';
+        const inp = 'w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-sm py-gutter-xs text-body-sm text-light-on-surface dark:text-dark-on-surface';
+        return `
+          <div class="rounded border ${borderCls} bg-light-surface-container-low/50 dark:bg-dark-surface-container/50 p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <label class="text-label-lg font-label text-light-on-surface dark:text-dark-on-surface">${k}</label>
+              <span class="px-gutter-sm py-0.5 rounded-full text-label-sm font-label ${badgeCls}">${isA ? 'أساسية' : 'مقارنة'}</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-xs">
+              <input type="number" id="${p}y1" value="${yy}" class="${inp} tabular-nums">
+              <select id="${p}m1" class="${inp}">${HM.map((n, i) => `<option value=${i + 1}>${n}</option>`).join('')}</select>
+              <input type="number" id="${p}y2" value="${yy}" class="${inp} tabular-nums">
+              <select id="${p}m2" class="${inp}">${HM.map((n, i) => `<option value=${i + 1} ${i == 11 ? 'selected' : ''}>${n}</option>`).join('')}</select>
+            </div>
+          </div>`;
+      };
+      $('rc').insertAdjacentHTML('beforeend', `<div class="col-span-full grid grid-cols-1 lg:grid-cols-2 gap-gutter-md">${P('الفترة أ', y)}${P('الفترة ب', y - 1)}</div>`);
+      $('rc').onchange = renderRep;
+
+      $('ua').onclick = async () => {
+        try {
+          await api('userAdd', { Email: $('ue').value, Name: $('un').value });
+          $('ue').value = $('un').value = '';
+          loadUsers();
+        } catch (e) { alert(errMsg(e)); }
+      };
+      $('ia').onclick = async () => {
+        if (!$('in').value.trim()) return;
+        try {
+          await api('item', { Name: $('in').value.trim(), ParentID: $('ip').value, Kind: $('ik').value });
+          $('in').value = '';
+          S = await api('boot');
+          render();
+          toast('تمت الإضافة');
+        } catch (e) { alert(errMsg(e)); }
+      };
+    }
+
+    async function loadUsers() {
+      const a = S.me.role === 'admin';
+      $('usr').hidden = !a;
+      if (!a) return;
+      let U;
+      try { U = await api('users'); } catch (e) { toast(errMsg(e)); return; }
+      $('ut').innerHTML = U.map(x => `
+        <tr class="hover:bg-light-surface-container-low/60 dark:hover:bg-dark-surface-container/60 transition-colors">
+          <td class="px-gutter-md py-gutter-sm">
+            <div class="text-body-md font-medium text-light-on-surface dark:text-dark-on-surface">${esc(x.Name)}</div>
+            <div class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(x.Email)}</div>
+          </td>
+          <td class="px-gutter-md py-gutter-sm">
+            <span class="px-gutter-sm py-0.5 rounded-full text-label-sm font-label ${x.Role === 'admin' ? 'bg-light-primary/10 dark:bg-dark-primary/15 text-light-primary dark:text-dark-primary' : 'bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant'}">${x.Role === 'admin' ? 'مدير' : 'مستخدم'}</span>
+          </td>
+          <td class="px-gutter-md py-gutter-sm text-end">
+            ${String(x.Email).toLowerCase() === S.me.email ? '' : `<button data-e="${esc(x.Email)}" class="px-gutter-sm py-gutter-xs rounded border border-light-error/30 dark:border-dark-error/30 text-light-error dark:text-dark-error text-label-sm font-label hover:bg-light-error-container dark:hover:bg-dark-error-container transition-colors">إزالة</button>`}
+          </td>
+        </tr>`).join('');
+      $('ut').querySelectorAll('button').forEach(b => b.onclick = async () => {
+        if (!confirm('إزالة هذا المستخدم؟')) return;
+        try { await api('userDel', { Email: b.dataset.e }); loadUsers(); } catch (e) { alert(errMsg(e)); }
+      });
+    }
+
+    function fillHij() {
+      const [y, m] = hij($('date').value || today());
+      $('hy').value = y;
+      $('hm').value = m;
+    }
+
+    function chain(id) {
+      const p = [];
+      for (let x = id; x; x = byId(x)?.ParentID) p.unshift(x);
+      const box = $('chain');
+      box.innerHTML = '';
+      let pid = '';
+      for (let i = 0; i <= p.length; i++) {
+        const k = kids(pid, $('type').value);
+        if (!k.length) break;
+        const s = document.createElement('select');
+        s.className = 'w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-gutter-sm text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary outline-none';
+        s.innerHTML = '<option value="">— اختر —</option>' + k.map(o => `<option value="${esc(o.ID)}" ${o.ID === p[i] ? 'selected' : ''}>${esc(o.Name)}</option>`).join('');
+        s.onchange = () => chain(s.value || p[i - 1] || '');
+        box.append(s);
+        pid = p[i];
+        if (!pid) break;
+      }
+      cur = id;
+    }
+
+    function resetForm() {
+      edit = null;
+      ['amount', 'person', 'desc'].forEach(i => $(i).value = '');
+      $('date').value = today();
+      $('status').value = 'مدفوع';
+      fillHij();
+      chain('');
+      $('del').hidden = true;
+      $('save').textContent = 'حفظ';
+    }
+
+    function startEdit(e) {
+      edit = e;
+      $('type').value = e.Type;
+      $('date').value = e.Date || '';
+      $('hy').value = e.HY;
+      $('hm').value = e.HM;
+      $('amount').value = e.Amount;
+      $('person').value = e.Person || '';
+      $('status').value = e.Status;
+      $('desc').value = e.Description || '';
+      chain(e.ItemID);
+      $('del').hidden = false;
+      $('save').textContent = 'حفظ التعديل';
+      document.querySelector('#nav button').click();
+      scrollTo(0, 0);
+    }
+
+    async function saveEntry() {
+      const a = parseFloat($('amount').value);
+      if (!cur || isNaN(a) || !$('date').value) return alert('أكمل البند والمبلغ والتاريخ');
+      const d = {
+        Type: $('type').value, Date: $('date').value, HY: +$('hy').value, HM: +$('hm').value,
+        ItemID: cur, Description: $('desc').value, Amount: a, Person: $('person').value, Status: $('status').value, Notes: ''
+      };
+      if (edit) Object.assign(d, { ID: edit.ID, UpdatedAt: edit.UpdatedAt, Notes: edit.Notes || '' });
+      try {
+        await api('save', d);
+        S = await api('boot');
+        resetForm();
+        render();
+        toast('تم الحفظ');
+      } catch (e) { alert(errMsg(e)); }
+    }
+
+    async function delEntry() {
+      if (!edit || !confirm('حذف هذه الحركة؟')) return;
+      try {
+        await api('del', { ID: edit.ID });
+        S = await api('boot');
+        resetForm();
+        render();
+        toast('تم الحذف');
+      } catch (e) { alert(errMsg(e)); }
+    }
+
+    function render() {
+      $('people').innerHTML = [...new Set(S.entries.map(e => e.Person).filter(Boolean))].map(p => `<option value="${esc(p)}">`).join('');
+      const o = tree(), opts = o.map(([i, d]) => `<option value="${esc(i.ID)}">${'— '.repeat(d)}${esc(i.Name)}</option>`).join('');
+      $('ip').innerHTML = '<option value="">(بند رئيسي)</option>' + opts;
+      const rs = $('rs').value;
+      $('rs').innerHTML = '<option value="">كل البنود</option>' + opts;
+      $('rs').value = rs;
+
+      $('it').innerHTML = o.map(([i, d]) => `
+        <tr class="hover:bg-light-surface-container-low/60 dark:hover:bg-dark-surface-container/60 transition-colors">
+          <td class="px-gutter-md py-gutter-sm text-body-md text-light-on-surface dark:text-dark-on-surface ${i.Active == 0 ? 'opacity-50 line-through' : ''}" style="padding-inline-start:${16 + d * 20}px">
+            ${d > 0 ? '<span class="text-light-on-surface-variant dark:text-dark-on-surface-variant me-1">↳</span>' : ''}${esc(i.Name)}
+          </td>
+          <td class="px-gutter-md py-gutter-sm">
+            <span class="px-gutter-sm py-0.5 rounded-full text-label-sm font-label bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(i.Kind)}</span>
+          </td>
+          <td class="px-gutter-md py-gutter-sm">
+            <div class="flex flex-wrap items-center gap-gutter-xs">
+              <button data-r="${esc(i.ID)}" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant text-label-sm font-label text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors">إعادة تسمية</button>
+              <button data-t="${esc(i.ID)}" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant text-label-sm font-label ${i.Active == 0 ? 'text-light-secondary dark:text-dark-secondary' : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'} hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors">${i.Active == 0 ? 'تفعيل' : 'إيقاف'}</button>
+            </div>
+          </td>
+        </tr>`).join('');
+
+      const ed = (id, ch) => {
+        const i = byId(id);
+        api('item', Object.assign({ ID: id, Name: i.Name, Kind: i.Kind, Active: i.Active != 0 }, ch)).then(() => api('boot')).then(r => { S = r; render(); }).catch(e => alert(errMsg(e)));
+      };
+      $('it').querySelectorAll('[data-r]').forEach(b => b.onclick = () => {
+        const n = prompt('الاسم الجديد', byId(b.dataset.r).Name);
+        if (n && n.trim()) ed(b.dataset.r, { Name: n.trim() });
+      });
+      $('it').querySelectorAll('[data-t]').forEach(b => b.onclick = () => ed(b.dataset.t, { Active: byId(b.dataset.t).Active == 0 }));
+      renderLog();
+      renderRep();
+    }
+
+    function renderLog() {
+      const q = $('q').value.trim(), ty = $('ft').value;
+      const L = S.entries
+        .filter(e => (!ty || e.Type === ty) && (!q || ((e.Description || '') + path(e.ItemID) + (e.Person || '')).includes(q)))
+        .sort((a, b) => (b.HY * 12 + b.HM) - (a.HY * 12 + a.HM) || String(b.Date).localeCompare(String(a.Date)))
+        .slice(0, 300);
+
+      $('lg').innerHTML = L.map(e => {
+        const isRev = e.Type === 'إيراد';
+        const typeBadge = isRev
+          ? 'bg-light-secondary-container/40 dark:bg-dark-secondary-container/30 text-light-secondary dark:text-dark-secondary'
+          : 'bg-light-surface-variant dark:bg-dark-surface-variant text-light-primary dark:text-dark-primary';
+        const statusBadge = e.Status === 'معلّق' ? 'text-light-error dark:text-dark-error' : 'text-light-on-surface-variant dark:text-dark-on-surface-variant';
+        return `
+          <tr class="hover:bg-light-surface-container-low/60 dark:hover:bg-dark-surface-container/60 transition-colors">
+            <td class="px-gutter-md py-gutter-sm whitespace-nowrap">
+              <div class="text-body-md text-light-on-surface dark:text-dark-on-surface tabular-nums">${esc(e.Date)}</div>
+              <div class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(HM[e.HM - 1] || '')} ${esc(e.HY)}</div>
+            </td>
+            <td class="px-gutter-md py-gutter-sm"><span class="px-gutter-sm py-0.5 rounded-full text-label-sm font-label ${typeBadge}">${esc(e.Type)}</span></td>
+            <td class="px-gutter-md py-gutter-sm">
+              <div class="text-body-md font-medium text-light-on-surface dark:text-dark-on-surface">${esc(path(e.ItemID))}</div>
+              <div class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(e.Description)} ${e.Person ? '• ' + esc(e.Person) : ''}</div>
+            </td>
+            <td class="px-gutter-md py-gutter-sm whitespace-nowrap">
+              <div class="text-body-md font-medium text-light-on-surface dark:text-dark-on-surface tabular-nums">${fmt(e.Amount)}</div>
+              <div class="text-body-sm ${statusBadge}">${esc(e.Status)}</div>
+            </td>
+            <td class="px-gutter-md py-gutter-sm">
+              <button data-id="${esc(e.ID)}" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant text-label-sm font-label text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors">تعديل</button>
+            </td>
+          </tr>`;
+      }).join('');
+      $('lg').querySelectorAll('button').forEach(b => b.onclick = () => startEdit(S.entries.find(e => e.ID === b.dataset.id)));
+    }
+
+    const key = (y, m) => y * 12 + m - 1;
+    function renderRep() {
+      if (!$('ay1')) return;
+      const t = $('rt').value, sc = $('rs').value, good = t === 'إيراد';
+      const r = p => [key(+$(p + 'y1').value, +$(p + 'm1').value), key(+$(p + 'y2').value, +$(p + 'm2').value)];
+      const A = r('a'), B = r('b');
+      const sum = (rg, ids) => S.entries
+        .filter(e => e.Type === t && ids.has(e.ItemID) && key(e.HY, e.HM) >= rg[0] && key(e.HY, e.HM) <= rg[1])
+        .reduce((s, e) => s + (+e.Amount || 0), 0);
+
+      const R = allKids(sc).map(k => { const ids = desc(k.ID); return [k.Name, sum(A, ids), sum(B, ids)]; });
+      if (sc) R.push(['(مباشر على هذا البند)', sum(A, new Set([sc])), sum(B, new Set([sc]))]);
+      const tA = R.reduce((s, x) => s + x[1], 0);
+      const tB = R.reduce((s, x) => s + x[2], 0);
+      const mx = Math.max(1, ...R.flatMap(x => [x[1], x[2]]));
+      const netDiff = tA - tB;
+      const netPct = tB ? ((netDiff / tB) * 100).toFixed(1) + '%' : '—';
+      const netSign = netDiff > 0 ? '+' : '';
+
+      const badCls = 'bg-light-error-container/70 dark:bg-dark-error-container/60 text-light-on-error-container dark:text-dark-on-error-container';
+      const goodCls = 'bg-light-secondary-container/50 dark:bg-dark-secondary-container/30 text-light-secondary dark:text-dark-secondary';
+      const diffPill = (a, b) => {
+        const d = a - b;
+        const pct = b ? ((d / b) * 100).toFixed(1) + '%' : '—';
+        const sign = d > 0 ? '+' : '';
+        const cls = d === 0 ? 'bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant' : ((d > 0) === good ? goodCls : badCls);
+        return `
+          <div class="flex flex-col items-start gap-0.5 tabular-nums">
+            <span class="text-body-md font-medium text-light-on-surface dark:text-dark-on-surface">${sign}${fmt(d)}</span>
+            <span class="px-gutter-sm py-0.5 rounded-full text-label-sm font-label ${cls}">${sign}${pct}</span>
+          </div>`;
+      };
+
+      const row = (n, a, b, isTotal = false) => `
+        <tr class="${isTotal ? 'bg-light-surface-container-low dark:bg-dark-surface-container font-bold' : 'hover:bg-light-surface-container-low/60 dark:hover:bg-dark-surface-container/60 transition-colors'}">
+          <td class="px-gutter-md py-gutter-md min-w-[220px]">
+            <div class="text-body-md ${isTotal ? 'font-headline text-title-md' : 'font-medium'} text-light-on-surface dark:text-dark-on-surface mb-gutter-xs">${esc(n)}</div>
+            ${isTotal ? '' : `
+              <div class="flex flex-col gap-1.5">
+                <div class="w-full h-2 rounded-full bg-light-surface-container dark:bg-dark-surface-container overflow-hidden"><div class="h-full rounded-full bg-light-primary dark:bg-dark-primary" style="width:${(a / mx * 100).toFixed(1)}%"></div></div>
+                <div class="w-full h-2 rounded-full bg-light-surface-container dark:bg-dark-surface-container overflow-hidden"><div class="h-full rounded-full bg-light-secondary dark:bg-dark-secondary" style="width:${(b / mx * 100).toFixed(1)}%"></div></div>
+              </div>`}
+          </td>
+          <td class="px-gutter-md py-gutter-md tabular-nums text-body-md text-light-primary dark:text-dark-primary font-medium align-middle">${fmt(a)}</td>
+          <td class="px-gutter-md py-gutter-md tabular-nums text-body-md text-light-secondary dark:text-dark-secondary font-medium align-middle">${fmt(b)}</td>
+          <td class="px-gutter-md py-gutter-md align-middle">${diffPill(a, b)}</td>
+        </tr>`;
+
+      const card = 'rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low p-gutter-lg flex flex-col gap-gutter-xs';
+      const kpiHtml = `
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+          <article class="${card}"><span class="text-label-sm font-label text-light-on-surface-variant dark:text-dark-on-surface-variant">إجمالي الفترة أ</span><p class="font-headline text-headline-lg text-light-primary dark:text-dark-primary tabular-nums">${fmt(tA)}</p></article>
+          <article class="${card}"><span class="text-label-sm font-label text-light-on-surface-variant dark:text-dark-on-surface-variant">إجمالي الفترة ب</span><p class="font-headline text-headline-lg text-light-secondary dark:text-dark-secondary tabular-nums">${fmt(tB)}</p></article>
+          <article class="${card}"><span class="text-label-sm font-label text-light-on-surface-variant dark:text-dark-on-surface-variant">الفرق (أ − ب)</span>
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <p class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">${netSign}${fmt(netDiff)}</p>
+              <span class="px-gutter-sm py-0.5 rounded-full text-label-sm font-label bg-light-surface-variant dark:bg-dark-surface-variant text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">${netSign}${netPct}</span>
+            </div>
+          </article>
+        </div>`;
+
+      const th = 'px-gutter-md py-gutter-sm text-start text-label-sm font-label';
+      const tableHtml = `
+        <div class="rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low overflow-x-auto">
+          <table class="w-full border-collapse text-start">
+            <thead><tr class="bg-light-surface-container-low dark:bg-dark-surface-container border-b border-light-outline-variant dark:border-dark-outline-variant">
+              <th class="${th} text-light-on-surface-variant dark:text-dark-on-surface-variant">البند</th>
+              <th class="${th} text-light-primary dark:text-dark-primary">الفترة أ</th>
+              <th class="${th} text-light-secondary dark:text-dark-secondary">الفترة ب</th>
+              <th class="${th} text-light-on-surface-variant dark:text-dark-on-surface-variant">الفرق (أ − ب)</th>
+            </tr></thead>
+            <tbody class="divide-y divide-light-outline-variant/50 dark:divide-dark-outline-variant/50">
+              ${R.filter(x => x[1] || x[2]).map(x => row(...x)).join('')}
+              ${row('الإجمالي', tA, tB, true)}
+            </tbody>
+          </table>
+        </div>`;
+      $('rr').innerHTML = kpiHtml + tableHtml;
+    }
+  </script>
+</body></html>
