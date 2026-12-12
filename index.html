@@ -146,6 +146,7 @@ globalThis.tailwind.config = {
             <div class="col-span-full flex flex-col gap-gutter-xs">
               <label class="text-label-sm font-label text-light-on-surface-variant dark:text-dark-on-surface-variant">البند</label>
               <div id="chain" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-sm"></div>
+              <p id="incnote" hidden class="rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container px-gutter-md py-gutter-sm text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"></p>
             </div>
             <div class="col-span-full flex flex-col gap-gutter-xs">
               <label for="desc" class="text-label-sm font-label text-light-on-surface-variant dark:text-dark-on-surface-variant">الوصف</label>
@@ -224,7 +225,7 @@ globalThis.tailwind.config = {
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-sm pt-gutter-md border-t border-light-outline-variant/60 dark:border-dark-outline-variant/60">
               <input id="in" placeholder="اسم البند الجديد" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-gutter-sm text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary outline-none">
               <select id="ip" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-gutter-sm text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary outline-none"></select>
-              <select id="ik" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-gutter-sm text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary outline-none"><option>مصروف</option><option>إيراد</option><option>كلاهما</option></select>
+              <select id="ik" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-gutter-sm text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary outline-none"><option>مصروف</option></select>
               <button id="ia" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change">إضافة</button>
             </div>
           </div>
@@ -331,7 +332,7 @@ globalThis.tailwind.config = {
         ['entry', 'log', 'rep', 'items'].forEach(p => $(p).hidden = p !== b.dataset.p);
       });
       $('date').onchange = fillHij;
-      $('type').onchange = () => chain('');
+      $('type').onchange = () => { chain(''); syncType(); };
       $('cancel').onclick = resetForm;
       $('save').onclick = saveEntry;
       $('del').onclick = delEntry;
@@ -419,6 +420,12 @@ globalThis.tailwind.config = {
       showHij();
     }
     const showHij = () => { $('hdisp').textContent = $('hy').value ? HM[$('hm').value - 1] + ' ' + $('hy').value : '—'; };
+    function syncType() {
+      const inc = $('type').value === 'إيراد';
+      $('chain').hidden = inc; $('chain').previousElementSibling.hidden = inc; $('incnote').hidden = !inc;
+      const L = S.items.filter(i => +i.Share > 0), tot = L.reduce((s, i) => s + (+i.Share), 0);
+      $('incnote').textContent = 'وارد واحد لكل البنود، يُوزَّع تلقائيًا في التقارير: ' + L.map(i => i.Name + ' ' + (+i.Share) + '%').join(' · ') + (Math.abs(tot - 100) > 0.01 ? ` — تنبيه: مجموع النسب ${tot}%` : '');
+    }
 
     function chain(id) {
       const p = [];
@@ -446,6 +453,7 @@ globalThis.tailwind.config = {
       $('date').value = today();
       fillHij();
       chain('');
+      syncType();
       $('del').hidden = true;
       $('save').textContent = 'حفظ';
     }
@@ -461,6 +469,7 @@ globalThis.tailwind.config = {
       $('desc').value = e.Description || '';
       showHij();
       chain(e.ItemID);
+      syncType();
       $('del').hidden = false;
       $('save').textContent = 'حفظ التعديل';
       document.querySelector('#nav button').click();
@@ -469,11 +478,11 @@ globalThis.tailwind.config = {
 
     async function saveEntry() {
       const a = parseFloat($('amount').value);
-      if (!cur || isNaN(a) || (!$('date').value && !(edit && !edit.Date))) return alert('أكمل البند والمبلغ والتاريخ');
+      if ((!cur && $('type').value !== 'إيراد') || isNaN(a) || (!$('date').value && !(edit && !edit.Date))) return alert('أكمل البند والمبلغ والتاريخ');
       if ($('date').value && (!edit || $('date').value !== edit.Date)) fillHij();
       const d = {
         Type: $('type').value, Date: $('date').value, HY: +$('hy').value, HM: +$('hm').value,
-        ItemID: cur, Description: $('desc').value, Amount: a, Person: $('person').value, Notes: ''
+        ItemID: $('type').value === 'إيراد' ? '' : cur, Description: $('desc').value, Amount: a, Person: $('person').value, Notes: ''
       };
       if (edit) Object.assign(d, { ID: edit.ID, UpdatedAt: edit.UpdatedAt, Notes: edit.Notes || '' });
       try {
@@ -502,6 +511,7 @@ globalThis.tailwind.config = {
       $('ry').innerHTML = ys.map(y => `<option>${y}</option>`).join('');
       $('ry').value = ys.includes(yv) ? yv : yd;
       renderAcc();
+      syncType();
       $('people').innerHTML = [...new Set(S.entries.map(e => e.Person).filter(Boolean))].map(p => `<option value="${esc(p)}">`).join('');
       const o = tree(), opts = o.map(([i, d]) => `<option value="${esc(i.ID)}">${'— '.repeat(d)}${esc(i.Name)}</option>`).join('');
       $('ip').innerHTML = '<option value="">(بند رئيسي)</option>' + opts;
@@ -515,11 +525,11 @@ globalThis.tailwind.config = {
             ${d > 0 ? '<span class="text-light-on-surface-variant dark:text-dark-on-surface-variant me-1">↳</span>' : ''}${esc(i.Name)}
           </td>
           <td class="px-gutter-md py-gutter-sm">
-            <span class="px-gutter-sm py-0.5 rounded-full text-label-sm font-label bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(i.Kind)}</span>
+            <span class="px-gutter-sm py-0.5 rounded-full text-label-sm font-label bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant">${+i.Share > 0 ? 'يشارك في الوارد: ' + (+i.Share) + '%' : esc(i.Kind)}</span>
           </td>
           <td class="px-gutter-md py-gutter-sm">
             <div class="flex flex-wrap items-center gap-gutter-xs">
-              <button data-r="${esc(i.ID)}" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant text-label-sm font-label text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors">إعادة تسمية</button>
+              ${d === 0 ? `<button data-s="${esc(i.ID)}" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant text-label-sm font-label text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container">النسبة %</button>` : ''}<button data-r="${esc(i.ID)}" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant text-label-sm font-label text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors">إعادة تسمية</button>
               <button data-t="${esc(i.ID)}" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant text-label-sm font-label ${i.Active == 0 ? 'text-light-secondary dark:text-dark-secondary' : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'} hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors">${i.Active == 0 ? 'تفعيل' : 'إيقاف'}</button>
             </div>
           </td>
@@ -534,6 +544,13 @@ globalThis.tailwind.config = {
         if (n && n.trim()) ed(b.dataset.r, { Name: n.trim() });
       });
       $('it').querySelectorAll('[data-t]').forEach(b => b.onclick = () => ed(b.dataset.t, { Active: byId(b.dataset.t).Active == 0 }));
+      $('it').querySelectorAll('[data-s]').forEach(b => b.onclick = () => {
+        const i = byId(b.dataset.s), v = prompt('نسبة هذا البند من الوارد (%) — 0 إن لم يشارك', +i.Share || 0);
+        if (v === null) return;
+        const n = parseFloat(v);
+        if (isNaN(n) || n < 0 || n > 100) return alert('نسبة غير صالحة');
+        ed(i.ID, { Share: n });
+      });
       renderLog();
       renderRep();
     }
@@ -559,7 +576,7 @@ globalThis.tailwind.config = {
             </td>
             <td class="px-gutter-md py-gutter-sm"><span class="px-gutter-sm py-0.5 rounded-full text-label-sm font-label ${typeBadge}">${esc(e.Type)}</span></td>
             <td class="px-gutter-md py-gutter-sm">
-              <div class="text-body-md font-medium text-light-on-surface dark:text-dark-on-surface">${esc(path(e.ItemID))}</div>
+              <div class="text-body-md font-medium text-light-on-surface dark:text-dark-on-surface">${e.Type === 'إيراد' ? 'وارد عام (يُوزَّع بالنسب)' : esc(path(e.ItemID))}</div>
               <div class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(e.Description)} ${e.Person ? '• ' + esc(e.Person) : ''}</div>
             </td>
             <td class="px-gutter-md py-gutter-sm whitespace-nowrap">
@@ -596,7 +613,7 @@ globalThis.tailwind.config = {
     function renderRep() {
       if (!$('ay1')) return;
       const m = $('rm').value;
-      $('wy').hidden = m !== 'y'; $('wt').hidden = $('ws').hidden = m === 'y';
+      $('wy').hidden = m !== 'y'; $('wt').hidden = m === 'y'; $('ws').hidden = m === 'y' || $('rt').value === 'إيراد';
       $('box-a').hidden = m === 'y'; $('box-b').hidden = m !== 'c';
       $('rr').innerHTML = repHead() + (m === 'y' ? repYear() : m === 'p' ? repPeriod() : repCmp());
     }
@@ -604,7 +621,7 @@ globalThis.tailwind.config = {
     const stamp = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`; };
     function repTitle() {
       const m = $('rm'); let s = m.selectedOptions[0].text;
-      return m.value === 'y' ? s + ' ' + $('ry').value : s + ' — ' + $('rt').value + ' — ' + $('rs').selectedOptions[0].text;
+      return m.value === 'y' ? s + ' ' + $('ry').value : s + ' — ' + $('rt').value + ' — ' + ($('rt').value === 'إيراد' ? 'موزَّع بالنسب' : $('rs').selectedOptions[0].text);
     }
     const fname = () => 'تقرير-' + repTitle().replace(/[\\/:*?"<>|]/g, '').replace(/[\s—‹]+/g, '-') + '_' + stamp();
     function repHead() {
@@ -646,18 +663,28 @@ globalThis.tailwind.config = {
       const G = 'text-light-secondary dark:text-dark-secondary', R = 'text-light-primary dark:text-dark-primary';
       const k = `<div class="grid grid-cols-2 lg:grid-cols-3 gap-gutter-md">${kpi('إجمالي الواردات', fmt(inc), G)}${kpi('إجمالي المصروفات', fmt(exp), R)}${kpi('الوفر / العجز', sg(net), net >= 0 ? G : 'text-light-error dark:text-dark-error', net >= 0 ? 'وفر' : 'عجز')}${kpi('رصيد الحساب', fmt(ab), undefined, `افتتاحي + واردات − مصروفات حتى نهاية ${y}`)}${kpi('عدد الحركات', E.length)}${kpi('متوسط المصروف الشهري', fmt(nm ? exp / nm : 0), undefined, `على ${nm} أشهر`)}</div>`;
       const months = HM.map((n, i) => { const L = E.filter(e => +e.HM === i + 1); return [n, sm('إيراد', undefined, L), sm('مصروف', undefined, L)]; }).filter(x => x[1] || x[2]);
-      const roots = allKids('').map(r => { const ids = desc(r.ID), L = E.filter(e => ids.has(e.ItemID)); return [r.Name, sm('إيراد', undefined, L), sm('مصروف', undefined, L)]; }).filter(x => x[1] || x[2]);
+      const roots = allKids('').map(r => { const ids = desc(r.ID), L = E.filter(e => ids.has(e.ItemID)); return [r.Name, inc * (+r.Share || 0) / 100, sm('مصروف', undefined, L)]; }).filter(x => x[1] || x[2]);
+      const U = S.entries.filter(e => +e.HY <= y), sU = (ty, f = () => true) => U.filter(e => e.Type === ty && f(e)).reduce((s, e) => s + (+e.Amount || 0), 0);
+      const pool = S.accounts.filter(a => a.Active != 0).reduce((s, a) => s + (+a.Opening || 0), 0) + sU('إيراد');
+      const cats = allKids('').filter(r => +r.Share > 0), inCat = new Set();
+      const k2 = '<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">' + cats.map(r => {
+        const ids = desc(r.ID); ids.forEach(i => inCat.add(i));
+        const b = pool * r.Share / 100 - sU('مصروف', e => ids.has(e.ItemID));
+        return kpi('رصيد ' + r.Name, fmt(b), b >= 0 ? G : 'text-light-error dark:text-dark-error', `${+r.Share}% من (الافتتاحي + الواردات) − مصروفاته حتى نهاية ${y}`);
+      }).join('') + '</div>';
+      const oth = sU('مصروف', e => !inCat.has(e.ItemID));
+      const note = oth ? `<p class="text-body-sm ${MUT}">مصروفات بنود بلا نسبة: ${fmt(oth)} — تُخصم من رصيد الحساب ولا تدخل في أرصدة التصنيفات الثلاثة.</p>` : '';
       const H = t => `<h3 class="font-headline text-headline-md">${t}</h3>`;
       const rows = a => a.map(x => [esc(x[0]), fmt(x[1]), fmt(x[2]), sg(x[1] - x[2])]).concat([['<b>الإجمالي</b>', '<b>' + fmt(a.reduce((s, x) => s + x[1], 0)) + '</b>', '<b>' + fmt(a.reduce((s, x) => s + x[2], 0)) + '</b>', '<b>' + sg(a.reduce((s, x) => s + x[1] - x[2], 0)) + '</b>']]);
-      return k + H('الأشهر') + tbl(['الشهر', 'الواردات', 'المصروفات', 'الصافي'], rows(months)) + H('البنود') + tbl(['البند', 'الواردات', 'المصروفات', 'الصافي'], rows(roots));
+      return k + k2 + note + H('الأشهر') + tbl(['الشهر', 'الواردات', 'المصروفات', 'الصافي'], rows(months)) + H('البنود') + tbl(['البند', 'الواردات', 'المصروفات', 'الصافي'], rows(roots));
     }
     function repPeriod() {
       const t = $('rt').value, sc = $('rs').value, a = [key(+$('ay1').value, +$('am1').value), key(+$('ay2').value, +$('am2').value)];
       const inR = ids => S.entries.filter(e => e.Type === t && ids.has(e.ItemID) && key(e.HY, e.HM) >= a[0] && key(e.HY, e.HM) <= a[1]);
       const sum = ids => inR(ids).reduce((s, e) => s + (+e.Amount || 0), 0);
-      const R = allKids(sc).map(k => [k.Name, sum(desc(k.ID))]); if (sc) R.push(['(مباشر على هذا البند)', sum(new Set([sc]))]);
+      const IN = t === 'إيراد', all = sum(desc('')), R = IN ? allKids('').filter(k => +k.Share > 0).map(k => [k.Name, all * k.Share / 100]) : allKids(sc).map(k => [k.Name, sum(desc(k.ID))]); if (sc && !IN) R.push(['(مباشر على هذا البند)', sum(new Set([sc]))]);
       const tot = R.reduce((s, x) => s + x[1], 0);
-      return `<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">${kpi('إجمالي ' + (t === 'إيراد' ? 'الواردات' : 'المصروفات') + ' في الفترة', fmt(tot), 'text-light-primary dark:text-dark-primary')}${kpi('عدد الحركات', inR(desc(sc)).length)}</div>` + tbl(['البند', 'المبلغ', 'النسبة'], R.filter(x => x[1]).map(x => [esc(x[0]), fmt(x[1]), tot ? (x[1] / tot * 100).toFixed(1) + '%' : '—']).concat([['<b>الإجمالي</b>', '<b>' + fmt(tot) + '</b>', '']]));
+      return `<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">${kpi('إجمالي ' + (t === 'إيراد' ? 'الواردات' : 'المصروفات') + ' في الفترة', fmt(tot), 'text-light-primary dark:text-dark-primary')}${kpi('عدد الحركات', inR(desc(IN ? '' : sc)).length)}</div>` + tbl(['البند', 'المبلغ', 'النسبة'], R.filter(x => x[1]).map(x => [esc(x[0]), fmt(x[1]), tot ? (x[1] / tot * 100).toFixed(1) + '%' : '—']).concat([['<b>الإجمالي</b>', '<b>' + fmt(tot) + '</b>', '']]));
     }
     function repCmp() {
       const t = $('rt').value, sc = $('rs').value, good = t === 'إيراد';
@@ -667,8 +694,9 @@ globalThis.tailwind.config = {
         .filter(e => e.Type === t && ids.has(e.ItemID) && key(e.HY, e.HM) >= rg[0] && key(e.HY, e.HM) <= rg[1])
         .reduce((s, e) => s + (+e.Amount || 0), 0);
 
-      const R = allKids(sc).map(k => { const ids = desc(k.ID); return [k.Name, sum(A, ids), sum(B, ids)]; });
-      if (sc) R.push(['(مباشر على هذا البند)', sum(A, new Set([sc])), sum(B, new Set([sc]))]);
+      const IN = t === 'إيراد', al = desc(''), tA0 = sum(A, al), tB0 = sum(B, al);
+      const R = IN ? allKids('').filter(k => +k.Share > 0).map(k => [k.Name, tA0 * k.Share / 100, tB0 * k.Share / 100]) : allKids(sc).map(k => { const ids = desc(k.ID); return [k.Name, sum(A, ids), sum(B, ids)]; });
+      if (sc && !IN) R.push(['(مباشر على هذا البند)', sum(A, new Set([sc])), sum(B, new Set([sc]))]);
       const tA = R.reduce((s, x) => s + x[1], 0);
       const tB = R.reduce((s, x) => s + x[2], 0);
       const mx = Math.max(1, ...R.flatMap(x => [x[1], x[2]]));
