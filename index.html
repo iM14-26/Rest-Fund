@@ -10,6 +10,8 @@
   <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="الاستراحة">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="https://cdn.tailwindcss.com/3.4.17?plugins=forms,container-queries"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script id="tailwind-config">
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
@@ -131,14 +133,7 @@ globalThis.tailwind.config = {
               <label for="date" class="text-label-sm font-label text-light-on-surface-variant dark:text-dark-on-surface-variant">التاريخ</label>
               <input type="date" id="date" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-gutter-sm text-body-md text-light-on-surface dark:text-dark-on-surface tabular-nums focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary outline-none">
             </div>
-            <div class="flex flex-col gap-gutter-xs">
-              <label for="hy" class="text-label-sm font-label text-light-on-surface-variant dark:text-dark-on-surface-variant">السنة الهجرية</label>
-              <input type="number" id="hy" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-gutter-sm text-body-md text-light-on-surface dark:text-dark-on-surface tabular-nums focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary outline-none">
-            </div>
-            <div class="flex flex-col gap-gutter-xs">
-              <label for="hm" class="text-label-sm font-label text-light-on-surface-variant dark:text-dark-on-surface-variant">الشهر الهجري (الفترة)</label>
-              <select id="hm" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-gutter-sm text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary outline-none"></select>
-            </div>
+            <div class="flex flex-col gap-gutter-xs"><label class="text-label-sm font-label text-light-on-surface-variant dark:text-dark-on-surface-variant">الفترة الهجرية (تلقائية من التاريخ)</label><div id="hdisp" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container px-gutter-md py-gutter-sm text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">—</div><input type="hidden" id="hy"><input type="hidden" id="hm"></div>
             <div class="flex flex-col gap-gutter-xs">
               <label for="amount" class="text-label-sm font-label text-light-on-surface-variant dark:text-dark-on-surface-variant">المبلغ</label>
               <input type="number" step="0.01" id="amount" placeholder="0.00" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-gutter-sm text-body-md font-medium text-light-on-surface dark:text-dark-on-surface tabular-nums focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary outline-none">
@@ -148,12 +143,6 @@ globalThis.tailwind.config = {
               <input id="person" list="people" placeholder="اسم الشخص" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-gutter-sm text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary outline-none">
               <datalist id="people"></datalist>
             </div>
-            <div class="flex flex-col gap-gutter-xs">
-              <label for="status" class="text-label-sm font-label text-light-on-surface-variant dark:text-dark-on-surface-variant">الحالة</label>
-              <select id="status" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-gutter-sm text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary outline-none"><option>مدفوع</option><option>معلّق</option></select>
-            </div>
-            <div class="flex flex-col gap-gutter-xs"><label for="acc" class="text-label-sm font-label text-light-on-surface-variant dark:text-dark-on-surface-variant">الحساب البنكي</label><select id="acc" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-gutter-sm text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary outline-none"></select></div>
-            <div class="flex flex-col gap-gutter-xs"><label for="method" class="text-label-sm font-label text-light-on-surface-variant dark:text-dark-on-surface-variant">العملية</label><select id="method" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-gutter-sm text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary outline-none"></select></div>
             <div class="col-span-full flex flex-col gap-gutter-xs">
               <label class="text-label-sm font-label text-light-on-surface-variant dark:text-dark-on-surface-variant">البند</label>
               <div id="chain" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-sm"></div>
@@ -202,6 +191,7 @@ globalThis.tailwind.config = {
             <div class="flex items-center gap-gutter-sm border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60 pb-gutter-sm">
               <span class="material-symbols-outlined text-[20px] text-light-primary dark:text-dark-primary" aria-hidden="true">analytics</span>
               <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">التقارير</h2>
+              <div class="ms-auto flex gap-gutter-xs"><button id="xx" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant text-label-sm font-label text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container">تصدير Excel</button><button id="xi" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant text-label-sm font-label text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container">تصدير صورة</button></div>
             </div>
             <div id="rc" class="grid grid-cols-1 md:grid-cols-4 gap-gutter-md">
               <div class="flex flex-col gap-gutter-xs"><label for="rm" class="text-label-sm font-label text-light-on-surface-variant dark:text-dark-on-surface-variant">نوع التقرير</label><select id="rm" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-gutter-sm text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary outline-none"><option value="y">تقرير سنوي</option><option value="p">تقرير فترة</option><option value="c">مقارنة فترتين</option></select></div>
@@ -241,7 +231,7 @@ globalThis.tailwind.config = {
 
           <div class="rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low p-gutter-lg flex flex-col gap-gutter-md">
             <div><h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">الحسابات البنكية</h2>
-            <p class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">الرصيد = الافتتاحي + الإيداعات والحوالات − السحب والدفع (للحركات المرتبطة بحساب)</p></div>
+            <p class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">الرصيد في لوحة التقارير = الرصيد الافتتاحي + الواردات − المصروفات</p></div>
             <div class="rounded border border-light-outline-variant/70 dark:border-dark-outline-variant/70 overflow-x-auto"><table class="w-full border-collapse text-start"><tbody id="ac" class="divide-y divide-light-outline-variant/50 dark:divide-dark-outline-variant/50"></tbody></table></div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm pt-gutter-sm"><input id="an" placeholder="اسم الحساب" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-gutter-sm text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary outline-none"><input id="ao" type="number" step="0.01" placeholder="الرصيد الافتتاحي" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-gutter-sm text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary outline-none"><button id="aa" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90">إضافة حساب</button></div>
           </div>
@@ -265,7 +255,7 @@ globalThis.tailwind.config = {
   <div id="toast" class="fixed bottom-4 inset-x-0 flex justify-center pointer-events-none z-50"></div>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbznJewDZomeV6tWC3fIv4joGjoSUFp1-tIi-VvbrD_NXY1MrXCR4AwslfDYTqsDtWyR6g/exec', CLIENT_ID = '256484341117-rcgd8pom7c3e2f5denkf5pu55va9elnc.apps.googleusercontent.com';
+    const API_URL = 'PUT_APPS_SCRIPT_URL', CLIENT_ID = 'PUT_CLIENT_ID.apps.googleusercontent.com';
     const HM = ['محرم','صفر','ربيع الأول','ربيع الثاني','جماد الأولى','جماد الثانية','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
     let tok, S, edit = null, cur = '';
     const $ = i => document.getElementById(i);
@@ -313,7 +303,9 @@ globalThis.tailwind.config = {
       try {
         S = await api('boot');
       } catch (e) {
-        $('lerr').textContent = e.message === 'FORBIDDEN' ? 'هذا الحساب غير مسجّل في النظام' : 'تعذّر الدخول';
+        console.error(e);
+        $('lerr').dir = 'auto';
+        $('lerr').textContent = e.message === 'FORBIDDEN' ? 'هذا الحساب غير مسجّل في النظام' : 'تعذّر الدخول: ' + e.message;
         return;
       }
       $('lerr').textContent = '';
@@ -321,13 +313,12 @@ globalThis.tailwind.config = {
       $('app').hidden = false;
       $('who').textContent = S.me.name;
       $('who-desktop').textContent = S.me.name;
-      if (!$('hm').options.length) { init(); resetForm(); }
+      if (!window._i) { window._i = 1; init(); resetForm(); }
       render();
       loadUsers();
     }
 
     function init() {
-      $('hm').innerHTML = HM.map((n, i) => `<option value="${i + 1}">${n}</option>`).join('');
       const activeClasses = ['on', 'bg-light-primary', 'dark:bg-dark-primary', 'text-light-on-primary', 'dark:text-dark-on-primary'];
       const inactiveClasses = ['text-light-on-surface-variant', 'dark:text-dark-on-surface-variant', 'hover:bg-light-surface-container-high', 'dark:hover:bg-dark-surface-container-high'];
       document.querySelectorAll('#nav button').forEach(b => b.onclick = () => {
@@ -340,7 +331,7 @@ globalThis.tailwind.config = {
         ['entry', 'log', 'rep', 'items'].forEach(p => $(p).hidden = p !== b.dataset.p);
       });
       $('date').onchange = fillHij;
-      $('type').onchange = () => { chain(''); setMethods(); };
+      $('type').onchange = () => chain('');
       $('cancel').onclick = resetForm;
       $('save').onclick = saveEntry;
       $('del').onclick = delEntry;
@@ -369,6 +360,8 @@ globalThis.tailwind.config = {
       };
       $('rc').insertAdjacentHTML('beforeend', `<div class="col-span-full grid grid-cols-1 lg:grid-cols-2 gap-gutter-md">${P('الفترة أ', y)}${P('الفترة ب', y - 1)}</div>`);
       $('rc').onchange = renderRep;
+      $('xx').onclick = exportXlsx;
+      $('xi').onclick = exportImg;
 
       $('aa').onclick = async () => {
         const n = $('an').value.trim(), o = parseFloat($('ao').value || '0');
@@ -423,7 +416,9 @@ globalThis.tailwind.config = {
       const [y, m] = hij($('date').value || today());
       $('hy').value = y;
       $('hm').value = m;
+      showHij();
     }
+    const showHij = () => { $('hdisp').textContent = $('hy').value ? HM[$('hm').value - 1] + ' ' + $('hy').value : '—'; };
 
     function chain(id) {
       const p = [];
@@ -449,9 +444,6 @@ globalThis.tailwind.config = {
       edit = null;
       ['amount', 'person', 'desc'].forEach(i => $(i).value = '');
       $('date').value = today();
-      $('status').value = 'مدفوع';
-      setMethods();
-      $('acc').value = '';
       fillHij();
       chain('');
       $('del').hidden = true;
@@ -466,10 +458,8 @@ globalThis.tailwind.config = {
       $('hm').value = e.HM;
       $('amount').value = e.Amount;
       $('person').value = e.Person || '';
-      $('status').value = e.Status;
       $('desc').value = e.Description || '';
-      setMethods(e.Method);
-      $('acc').value = e.AccountID || '';
+      showHij();
       chain(e.ItemID);
       $('del').hidden = false;
       $('save').textContent = 'حفظ التعديل';
@@ -479,10 +469,11 @@ globalThis.tailwind.config = {
 
     async function saveEntry() {
       const a = parseFloat($('amount').value);
-      if (!cur || isNaN(a) || !$('date').value) return alert('أكمل البند والمبلغ والتاريخ');
+      if (!cur || isNaN(a) || (!$('date').value && !(edit && !edit.Date))) return alert('أكمل البند والمبلغ والتاريخ');
+      if ($('date').value && (!edit || $('date').value !== edit.Date)) fillHij();
       const d = {
         Type: $('type').value, Date: $('date').value, HY: +$('hy').value, HM: +$('hm').value,
-        ItemID: cur, Description: $('desc').value, Amount: a, Person: $('person').value, Status: $('status').value, Notes: '', AccountID: $('acc').value, Method: $('acc').value ? $('method').value : ''
+        ItemID: cur, Description: $('desc').value, Amount: a, Person: $('person').value, Notes: ''
       };
       if (edit) Object.assign(d, { ID: edit.ID, UpdatedAt: edit.UpdatedAt, Notes: edit.Notes || '' });
       try {
@@ -506,9 +497,6 @@ globalThis.tailwind.config = {
     }
 
     function render() {
-      const av = $('acc').value;
-      $('acc').innerHTML = '<option value="">— بدون حساب —</option>' + S.accounts.filter(a => a.Active != 0).map(a => `<option value="${esc(a.ID)}">${esc(a.Name)}</option>`).join('');
-      $('acc').value = av;
       const cy = hij(today())[0], yd = S.entries.length ? Math.max(...S.entries.map(e => +e.HY)) : cy, yv = +$('ry').value;
       const ys = [...new Set([...S.entries.map(e => +e.HY), cy])].filter(Boolean).sort((a, b) => b - a);
       $('ry').innerHTML = ys.map(y => `<option>${y}</option>`).join('');
@@ -572,11 +560,10 @@ globalThis.tailwind.config = {
             <td class="px-gutter-md py-gutter-sm"><span class="px-gutter-sm py-0.5 rounded-full text-label-sm font-label ${typeBadge}">${esc(e.Type)}</span></td>
             <td class="px-gutter-md py-gutter-sm">
               <div class="text-body-md font-medium text-light-on-surface dark:text-dark-on-surface">${esc(path(e.ItemID))}</div>
-              <div class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(e.Description)} ${e.Person ? '• ' + esc(e.Person) : ''} ${e.AccountID ? '• ' + esc(accName(e.AccountID)) + ' ' + esc(e.Method) : ''}</div>
+              <div class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(e.Description)} ${e.Person ? '• ' + esc(e.Person) : ''}</div>
             </td>
             <td class="px-gutter-md py-gutter-sm whitespace-nowrap">
               <div class="text-body-md font-medium text-light-on-surface dark:text-dark-on-surface tabular-nums">${fmt(e.Amount)}</div>
-              <div class="text-body-sm ${statusBadge}">${esc(e.Status)}</div>
             </td>
             <td class="px-gutter-md py-gutter-sm">
               <button data-id="${esc(e.ID)}" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant text-label-sm font-label text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors">تعديل</button>
@@ -593,15 +580,11 @@ globalThis.tailwind.config = {
     const tbl = (h, rows) => `<div class="rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low overflow-x-auto"><table class="w-full border-collapse text-start"><thead><tr class="bg-light-surface-container-low dark:bg-dark-surface-container border-b border-light-outline-variant dark:border-dark-outline-variant">${h.map(x => `<th class="px-gutter-md py-gutter-sm text-start text-label-sm font-label ${MUT}">${x}</th>`).join('')}</tr></thead><tbody class="divide-y divide-light-outline-variant/50 dark:divide-dark-outline-variant/50">${rows.map(r => `<tr>${r.map(c => `<td class="px-gutter-md py-gutter-sm text-body-md tabular-nums">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
     const sg = n => (n > 0 ? '+' : '') + fmt(n);
     const accName = id => (S.accounts.find(a => a.ID === id) || {}).Name || '';
-    const bal = (a, upto) => (+a.Opening || 0) + S.entries.filter(e => e.AccountID === a.ID && (upto == null || +e.HY <= upto)).reduce((s, e) => s + (e.Type === 'إيراد' ? 1 : -1) * (+e.Amount || 0), 0);
+    const bal = upto => S.accounts.filter(a => a.Active != 0).reduce((s, a) => s + (+a.Opening || 0), 0) + S.entries.filter(e => upto == null || +e.HY <= upto).reduce((s, e) => s + (e.Type === 'إيراد' ? 1 : -1) * (+e.Amount || 0), 0);
     const reload = () => api('boot').then(r => { S = r; render(); });
-    function setMethods(v) {
-      $('method').innerHTML = ($('type').value === 'إيراد' ? ['إيداع', 'حوالة'] : ['سحب', 'دفع']).map(x => `<option>${x}</option>`).join('');
-      if (v) $('method').value = v;
-    }
     function renderAcc() {
       const b = 'px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant text-label-sm font-label hover:bg-light-surface-container dark:hover:bg-dark-surface-container';
-      $('ac').innerHTML = S.accounts.map(a => `<tr><td class="px-gutter-md py-gutter-sm ${a.Active == 0 ? 'opacity-50 line-through' : ''}"><div class="text-body-md font-medium">${esc(a.Name)}</div><div class="text-body-sm ${MUT}">افتتاحي: ${fmt(a.Opening)}</div></td><td class="px-gutter-md py-gutter-sm tabular-nums font-medium">${fmt(bal(a))}</td><td class="px-gutter-md py-gutter-sm"><div class="flex gap-gutter-xs"><button data-an="${esc(a.ID)}" class="${b}">تعديل</button><button data-at="${esc(a.ID)}" class="${b}">${a.Active == 0 ? 'تفعيل' : 'إيقاف'}</button></div></td></tr>`).join('');
+      $('ac').innerHTML = S.accounts.map(a => `<tr><td class="px-gutter-md py-gutter-sm ${a.Active == 0 ? 'opacity-50 line-through' : ''}"><div class="text-body-md font-medium">${esc(a.Name)}</div><div class="text-body-sm ${MUT}">الرصيد الافتتاحي</div></td><td class="px-gutter-md py-gutter-sm tabular-nums font-medium">${fmt(a.Opening)}</td><td class="px-gutter-md py-gutter-sm"><div class="flex gap-gutter-xs"><button data-an="${esc(a.ID)}" class="${b}">تعديل</button><button data-at="${esc(a.ID)}" class="${b}">${a.Active == 0 ? 'تفعيل' : 'إيقاف'}</button></div></td></tr>`).join('') + `<tr class="bg-light-surface-container-low dark:bg-dark-surface-container"><td class="px-gutter-md py-gutter-sm font-medium">الرصيد الحالي</td><td class="px-gutter-md py-gutter-sm tabular-nums font-bold">${fmt(bal())}</td><td></td></tr>`;
       const sv = (a, ch) => api('account', Object.assign({ ID: a.ID, Name: a.Name, Opening: +a.Opening, Active: a.Active != 0 }, ch)).then(reload).catch(e => alert(errMsg(e)));
       $('ac').querySelectorAll('[data-an]').forEach(x => x.onclick = () => {
         const a = S.accounts.find(r => r.ID === x.dataset.an), n = prompt('اسم الحساب', a.Name); if (!n || !n.trim()) return;
@@ -615,16 +598,53 @@ globalThis.tailwind.config = {
       const m = $('rm').value;
       $('wy').hidden = m !== 'y'; $('wt').hidden = $('ws').hidden = m === 'y';
       $('box-a').hidden = m === 'y'; $('box-b').hidden = m !== 'c';
-      $('rr').innerHTML = m === 'y' ? repYear() : m === 'p' ? repPeriod() : repCmp();
+      $('rr').innerHTML = repHead() + (m === 'y' ? repYear() : m === 'p' ? repPeriod() : repCmp());
+    }
+    const pad = n => String(n).padStart(2, '0');
+    const stamp = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`; };
+    function repTitle() {
+      const m = $('rm'); let s = m.selectedOptions[0].text;
+      return m.value === 'y' ? s + ' ' + $('ry').value : s + ' — ' + $('rt').value + ' — ' + $('rs').selectedOptions[0].text;
+    }
+    const fname = () => 'تقرير-' + repTitle().replace(/[\\/:*?"<>|]/g, '').replace(/[\s—‹]+/g, '-') + '_' + stamp();
+    function repHead() {
+      const d = new Date(), h = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+      return `<div class="${CARD}"><h3 class="font-headline text-headline-md">صندوق تشغيل الاستراحة — ${esc(repTitle())}</h3><span class="text-body-sm ${MUT}">تاريخ الإصدار: ${d.toLocaleDateString('en-CA')} ${d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} · ${h}</span></div>`;
+    }
+    function exportXlsx() {
+      if (!window.XLSX) return alert('مكتبة Excel لم تُحمَّل بعد، حاول بعد لحظات');
+      renderRep();
+      const val = x => { const n = x.replace(/[,+]/g, ''); return /^-?\d+(\.\d+)?$/.test(n) ? +n : x; };
+      const wb = XLSX.utils.book_new(), used = new Set(['ملخص']);
+      const sum = [[repTitle()], ['تاريخ الإصدار', $('rr').querySelector('span.text-body-sm').textContent.replace('تاريخ الإصدار: ', '')], []];
+      $('rr').querySelectorAll('article').forEach(a => sum.push([...a.children].map(c => val(c.textContent.trim()))));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sum), 'ملخص');
+      $('rr').querySelectorAll('table').forEach((t, i) => {
+        const h = t.parentElement.previousElementSibling; let n = h && h.tagName === 'H3' ? h.textContent : 'الجدول';
+        if (used.has(n)) n += ' ' + (i + 1); used.add(n);
+        const aoa = [...t.rows].map(r => [...r.cells].map(c => val(c.innerText.replace(/\s+/g, ' ').trim())));
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), n.slice(0, 31));
+      });
+      wb.Workbook = { Views: [{ RTL: true }] };
+      XLSX.writeFile(wb, fname() + '.xlsx');
+    }
+    async function exportImg() {
+      if (!window.html2canvas) return alert('مكتبة الصور لم تُحمَّل بعد، حاول بعد لحظات');
+      renderRep();
+      try {
+        const dk = document.documentElement.classList.contains('dark');
+        const c = await html2canvas($('rr'), { backgroundColor: dk ? '#121413' : '#FAF9F7', scale: 2 });
+        c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = fname() + '.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); });
+      } catch (e) { alert('تعذّر إنشاء الصورة'); }
     }
     function repYear() {
       const y = +$('ry').value, E = S.entries.filter(e => +e.HY === y);
       const sm = (t, f = () => true, L = E) => L.filter(e => e.Type === t && f(e)).reduce((s, e) => s + (+e.Amount || 0), 0);
       const inc = sm('إيراد'), exp = sm('مصروف'), net = inc - exp, pend = sm('مصروف', e => e.Status === 'معلّق');
       const nm = new Set(E.filter(e => e.Type === 'مصروف').map(e => +e.HM)).size;
-      const ab = S.accounts.reduce((s, a) => s + bal(a, y), 0), un = E.filter(e => !e.AccountID).length;
+      const ab = bal(y);
       const G = 'text-light-secondary dark:text-dark-secondary', R = 'text-light-primary dark:text-dark-primary';
-      const k = `<div class="grid grid-cols-2 lg:grid-cols-3 gap-gutter-md">${kpi('إجمالي الواردات', fmt(inc), G)}${kpi('إجمالي المصروفات', fmt(exp), R)}${kpi('الوفر / العجز', sg(net), net >= 0 ? G : 'text-light-error dark:text-dark-error', net >= 0 ? 'وفر' : 'عجز')}${kpi('رصيد الحسابات', fmt(ab), undefined, `في نهاية ${y}` + (un ? ` · ${un} حركة بلا حساب` : ''))}${kpi('مصروفات معلّقة', fmt(pend))}${kpi('متوسط المصروف الشهري', fmt(nm ? exp / nm : 0), undefined, `على ${nm} أشهر`)}</div>`;
+      const k = `<div class="grid grid-cols-2 lg:grid-cols-3 gap-gutter-md">${kpi('إجمالي الواردات', fmt(inc), G)}${kpi('إجمالي المصروفات', fmt(exp), R)}${kpi('الوفر / العجز', sg(net), net >= 0 ? G : 'text-light-error dark:text-dark-error', net >= 0 ? 'وفر' : 'عجز')}${kpi('رصيد الحساب', fmt(ab), undefined, `افتتاحي + واردات − مصروفات حتى نهاية ${y}`)}${kpi('عدد الحركات', E.length)}${kpi('متوسط المصروف الشهري', fmt(nm ? exp / nm : 0), undefined, `على ${nm} أشهر`)}</div>`;
       const months = HM.map((n, i) => { const L = E.filter(e => +e.HM === i + 1); return [n, sm('إيراد', undefined, L), sm('مصروف', undefined, L)]; }).filter(x => x[1] || x[2]);
       const roots = allKids('').map(r => { const ids = desc(r.ID), L = E.filter(e => ids.has(e.ItemID)); return [r.Name, sm('إيراد', undefined, L), sm('مصروف', undefined, L)]; }).filter(x => x[1] || x[2]);
       const H = t => `<h3 class="font-headline text-headline-md">${t}</h3>`;
